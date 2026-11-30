@@ -292,6 +292,29 @@ ok(flashSuites.length === 5 && flashSuites.every(id => /^1re-(suites-|taux-|appl
 await p.keyboard.press('c'); await p.waitForTimeout(800)
 if (process.env.CAPTURE_SUITES) await p.screenshot({ path: process.env.CAPTURE_SUITES })
 await p.click('.bandeau-flash .fermer').catch(() => {})
+// Le second degré de 1re : trois lignes sous « Calcul numérique et algébrique », réponses sans « S = »
+const SD = 'Équations, fonctions polynômes du second degré'
+await p.click('button[title^="Automatismes"]')
+await p.waitForSelector('dialog.dialogue-flash[open]')
+await p.evaluate(() => { for (let k = 0, c; k < 200 && (c = document.querySelector('.themes-niveau:not([hidden]) input:checked')); k++) c.click() })
+const sousDomSD = await p.evaluate((sd) => {
+  const s = document.querySelector(`.themes-niveau[data-niveau="1re"] .case-competence[value="1re/${sd}/0"]`)?.closest('li.sous-domaine')
+  return { nom: s?.querySelector('.nom-sous-domaine')?.textContent, lignes: s ? s.querySelectorAll('li[data-type="OFFI"]').length : 0 }
+}, SD)
+ok(sousDomSD.nom === 'Calcul numérique et algébrique' && sousDomSD.lignes === 3, 'P) Second degré : trois lignes OFFI sous « Calcul numérique et algébrique »', sousDomSD)
+await p.evaluate((sd) => { for (const k of [0, 1, 2]) document.querySelector(`.case-competence[value="1re/${sd}/${k}"]`).click() }, SD)
+if (process.env.CAPTURE_SD_REGLAGE) {
+  await p.evaluate((sd) => { const s = document.querySelector(`.case-competence[value="1re/${sd}/0"]`).closest('li.sous-domaine'); s.closest('.enfants').hidden = false; s.closest('.arbre-theme').querySelector(':scope > .enfants').hidden = false; s.scrollIntoView({ block: 'center' }) }, SD)
+  await p.waitForTimeout(300)
+  await p.screenshot({ path: process.env.CAPTURE_SD_REGLAGE })
+}
+await p.click('.dialogue-flash .lancer')
+await p.waitForTimeout(1500)
+const flashSD = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => ({ id: q.id, r: q.reponse })))
+ok(flashSD.length === 5 && flashSD.every(q => /^1re-(sd-|produit-nul|signe-|developper-reduire)/.test(q.id) || /^cours-1re-Équations/.test(q.id)) && flashSD.every(q => !/S\s*=/.test(q.r ?? '')), 'P) Un flash du second degré, sans « S = » dans les réponses', flashSD)
+await p.keyboard.press('c'); await p.waitForTimeout(800)
+if (process.env.CAPTURE_SD) await p.screenshot({ path: process.env.CAPTURE_SD })
+await p.click('.bandeau-flash .fermer').catch(() => {})
 
 // ---------- I. L'arbre du collège ----------
 await p.keyboard.press('Escape').catch(() => {})

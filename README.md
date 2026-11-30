@@ -6772,10 +6772,22 @@ la trigonométrie et de fusionner.
   calculent de tête. Le cours de la ligne 1, « Augmenter/Diminuer de t %,
   c'est multiplier par 1 ± t/100 », cache tour à tour chacun de ses mots.
   Les anciennes questions de cours de Suites sont devenues des exercices.
+- **Second degré (revue du 30 novembre 2026)** : les trois lignes OFFI du
+  domaine « Équations, fonctions polynômes du second degré » sont rangées
+  sous le sous-domaine « Calcul numérique et algébrique » (le titre du bloc
+  dans la liste du programme). Aucune réponse n'écrit « S = » (choix du
+  professeur ; `solutions()` dans `src/automatismes/lycee-outils.ts`, où
+  vivent aussi `polynome`, `facteur`, `intervalle`…). Nouveaux exercices
+  (`src/automatismes/premiere-second-degre.ts`) : un carré nul, le signe de
+  x(x − r), factoriser par x, développer un carré ; questions de cours en
+  phrases à compléter (produit nul, signe de ax + b, d'un produit, de
+  a(x − x₁)(x − x₂), développer, factoriser, (a + b)(c + d), ka + kb dans
+  les deux sens). La question « quel est son signe pour x > r ? » est
+  retirée (une chance sur deux).
 - Les autres domaines sont encore « à remplir » : la revue des lignes OFFI
   et les capacités, thème par thème, viennent ensuite.
 - Essais : `tests/automatismes.test.ts` (l'arbre de 1re, la conversion des
-  réglages), `tests/trigonometrie-1re.test.ts` (les CAP), `tests/premiere-suites.test.ts` ;
+  réglages), `tests/trigonometrie-1re.test.ts` (les CAP), `tests/premiere-suites.test.ts`, `tests/premiere-second-degre.test.ts` ;
   `lot10/E1-flash.mjs` (parties H et P adaptées).
 
 ## La barre du haut en familles (lot 24)
