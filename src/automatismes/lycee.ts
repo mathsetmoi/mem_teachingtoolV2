@@ -9,6 +9,9 @@ import type { Automatisme, Facon, Question, QuestionCours } from './outils'
 import { coursTrigonometrie } from './trigonometrie-1re'
 import { AUTOMATISMES_1RE_TRIGO_CAP, COURS_1RE_TRIGO_CAP } from './trigonometrie-1re-cap'
 import { AUTOMATISMES_1RE_SUITES, COURS_1RE_SUITES } from './premiere-suites'
+import { ensemble, facteur, fracDec, intervalle, pct, polynome, solutions } from './lycee-outils'
+export { ensemble, facteur, fracDec, intervalle, pct, polynome, solutions }
+import { AUTOMATISMES_1RE_SECOND_DEGRE, COURS_1RE_SECOND_DEGRE } from './premiere-second-degre'
 import { AUTOMATISMES_2NDE_NOMBRES_REELS, COURS_2NDE_NOMBRES_REELS, phraseATrou } from './seconde-nombres-reels'
 import { AUTOMATISMES_2NDE_GEOMETRIE, COURS_2NDE_GEOMETRIE, D2_GEOMETRIE } from './seconde-geometrie'
 import { PRENOMS, arrondi, choix, coord, deg, ent, etL, frac, grandNb, irreductible, lettre, melange, mot, nb, notions, pgcd, pt, pts, relNonNul, tableau, unTrou, une, unite } from './outils'
@@ -69,27 +72,8 @@ export const REGLAGES_1RE_AVANT: Record<string, [string, number][]> = {
 }
 
 // ---------- Outils du lycée ----------
-/** Un polynôme, ses coefficients du plus haut degré au plus bas :
- *  [2, −3, 1] donne 2x^2 - 3x + 1 (sans « 1x », sans « + 0 ») */
-export function polynome(coefs: number[], v = 'x'): string {
-  const deg = coefs.length - 1
-  let r = ''
-  coefs.forEach((c, i) => {
-    if (c === 0) return
-    const k = deg - i, a = Math.abs(c)
-    const corps = k === 0 ? nb(a) : (a === 1 ? '' : nb(a)) + v + (k > 1 ? `^${k}` : '')
-    r += r === '' ? (c < 0 ? '-' : '') + corps : (c < 0 ? ' - ' : ' + ') + corps
-  })
-  return r || '0'
-}
-/** (ax + b), entre parenthèses */
-export const facteur = (a: number, b: number, v = 'x') => `(${polynome([a, b], v)})`
-/** Un intervalle : [a ; b], ]−∞ ; b[… (fa, fb : crochets fermés) */
-export const intervalle = (a: string, b: string, fa: boolean, fb: boolean) => `${fa ? '[' : ']'}${a}\\,;\\,${b}${fb ? ']' : '['}`
-/** Un ensemble de solutions : S = {−2 ; 3}, ou l'ensemble vide */
-export const ensemble = (vals: string[]) => vals.length ? `S = \\{${vals.join('\\,;\\,')}\\}` : 'S = \\varnothing'
-export const pct = (x: number) => `${nb(x)}\\,\\%`
-export const fracDec = (n: number, d: number) => irreductible(n, d)
+// polynome, facteur, intervalle, ensemble, solutions, pct, fracDec sont dans
+// lycee-outils.ts (les fichiers de contenu de 1re s'en servent aussi)
 /** Un nombre au hasard dans une liste, différent de ceux donnés */
 export const autreQue = <T,>(t: T[], ...pas: T[]) => choix(t.filter(x => !pas.includes(x)))
 
@@ -789,8 +773,8 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
         const r1 = -b / a, r2 = -d / c
         if (r1 === r2) continue
         const sol = [[r1, fracDec(-b, a)], [r2, fracDec(-d, c)]].sort((x, y) => (x[0] as number) - (y[0] as number)).map(x => x[1] as string)
-        if (Math.random() < 0.3) return { enonce: `Résoudre : $x${facteur(a, b)} = 0$`, reponse: ensemble([[0, '0'], [r1, fracDec(-b, a)]].sort((x, y) => (x[0] as number) - (y[0] as number)).map(x => x[1] as string)) }
-        return { enonce: `Résoudre : $${facteur(a, b)}${facteur(c, d)} = 0$`, reponse: ensemble(sol) }
+        if (Math.random() < 0.3) return { enonce: `Résoudre : $x${facteur(a, b)} = 0$`, reponse: solutions([[0, '0'], [r1, fracDec(-b, a)]].sort((x, y) => (x[0] as number) - (y[0] as number)).map(x => x[1] as string)) }
+        return { enonce: `Résoudre : $${facteur(a, b)}${facteur(c, d)} = 0$`, reponse: solutions(sol) }
       }
     },
   },
@@ -805,7 +789,7 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
       const mots: Record<string, string> = { '>': 'strictement positive', '<': 'strictement négative', '\\geqslant': 'positive ou nulle', '\\leqslant': 'négative ou nulle' }
       return Math.random() < 0.5
         ? { enonce: `Sur quel intervalle l'expression $${polynome([a, b])}$ est-elle ${mots[s]} ?`, reponse: rep }
-        : { enonce: `Résoudre : $${polynome([a, b])} ${s} 0$`, reponse: `S = ${rep}` }
+        : { enonce: `Résoudre : $${polynome([a, b])} ${s} 0$`, reponse: rep }
     },
   },
   {
@@ -820,7 +804,7 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
         const exterieur = (s === '>' || s === '\\geqslant') === k > 0, ferme = s === '\\geqslant' || s === '\\leqslant'
         const rep = exterieur ? `${intervalle('-\\infty', nb(a), false, ferme)} \\cup ${intervalle(nb(b), '+\\infty', ferme, false)}` : intervalle(nb(a), nb(b), ferme, ferme)
         const f1 = k > 0 ? facteur(1, -a) : facteur(-1, a), f2 = facteur(1, -b)
-        return { enonce: `Résoudre : $${melange([f1, f2]).join('')} ${s} 0$`, reponse: `S = ${rep}` }
+        return { enonce: `Résoudre : $${melange([f1, f2]).join('')} ${s} 0$`, reponse: rep }
       }
     },
   },
@@ -1053,6 +1037,8 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
   ...AUTOMATISMES_1RE_TRIGO_CAP,
   // Suites : les lignes OFFI revues le 28 novembre 2026 (premiere-suites.ts)
   ...AUTOMATISMES_1RE_SUITES,
+  // Second degré : les lignes OFFI revues le 30 novembre 2026 (premiere-second-degre.ts)
+  ...AUTOMATISMES_1RE_SECOND_DEGRE,
 ]
 
 // =============================================================
@@ -1189,20 +1175,9 @@ const COURS_2NDE_RANGES: QuestionCours[] = COURS_2NDE_PAR_THEME.map(c => ({
 }))
 
 export const COURS_1RE: QuestionCours[] = [
-  ...n1(D1_SECOND_DEGRE, [
-    ['L\'équation produit nul',
-      () => { const a = ent(1, 9), b = ent(1, 9); return [`Quelle propriété permet de résoudre $(x - ${a})(x + ${b}) = 0$ ?`, 'un produit est nul si et seulement si l\'un de ses facteurs est nul'] },
-      () => { const [a, b] = choix(DEUX_NOMS); return [`Compléter : $${a} \\times ${b} = 0$ si et seulement si…`, `$${a} = 0$ ou $${b} = 0$`] }],
-    ['Le signe de mx + p',
-      () => { const m = relNonNul(1, 6), r = ent(-6, 6); return [`Où s'annule $${polynome([m, -m * r])}$, et quel est son signe pour $x > ${r}$ ?`, `en $x = ${r}$ ; ensuite du signe de $${m}$ (le coefficient de $x$), donc ${m > 0 ? 'positif' : 'négatif'}`] },
-      () => { const m = relNonNul(1, 6); return [`Le signe de $${polynome([m, 0])} + p$ à droite de sa racine dépend de quel nombre ?`, `de $${m}$, le coefficient de $x$`] }],
-    ['Le signe d\'un produit',
-      () => { const a = ent(1, 9), b = ent(1, 9); return [`Comment étudie-t-on le signe de $(x - ${a})(x + ${b})$ ?`, 'on étudie le signe de chaque facteur dans un tableau de signes, puis on applique la règle des signes'] }],
-    ['Développer un produit',
-      () => { const [a, b] = choix(DEUX_NOMS), [c, d] = choix([['c', 'd'], ['p', 'q'], ['m', 'n']]); return [`Développer $(${a} + ${b})(${c} + ${d})$.`, `$${a}${c} + ${a}${d} + ${b}${c} + ${b}${d}$`] }],
-    ['Factoriser par un facteur commun',
-      () => { const [a, b] = choix(DEUX_NOMS), k = choix(['k', '(x + 1)', '3', 'x']); return [`Factoriser $${k}${a} + ${k}${b}$.`, `$${k}(${a} + ${b})$`] }],
-  ]),
+  // Second degré : les questions de cours sont dans premiere-second-degre.ts
+  // (30 novembre 2026), en phrases à compléter
+  ...COURS_1RE_SECOND_DEGRE,
   // Suites : les questions de cours sont dans premiere-suites.ts (28 novembre
   // 2026) ; les anciennes y sont devenues des exercices de leur ligne
   ...COURS_1RE_SUITES,

@@ -373,7 +373,7 @@ export const PROGRAMME_AUTOMATISMES: Record<string, ThemeProgramme[]> = {
         'Calculer le taux d’évolution équivalent à plusieurs évolutions successives.',
         'Calculer un taux d’évolution réciproque.',
       ] },
-      { cle: 'Équations, fonctions polynômes du second degré', competences: [
+      { cle: 'Équations, fonctions polynômes du second degré', sousDomaine: 'Calcul numérique et algébrique', competences: [
         'Déterminer les solutions d’une équation produit nul.',
         'Déterminer le signe d’une expression du premier degré, d’une expression factorisée du second degré.',
         'Développer, factoriser, réduire une expression algébrique simple.',
