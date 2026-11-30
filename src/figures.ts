@@ -834,8 +834,19 @@ export function courbeFonction(noeuds: P[], nomCourbe = 'f', fenetre?: { ymin: n
 }
 
 /** La droite y = m x + p dans un repère quadrillé (de −5 à 5), son nom à côté */
-export function droiteRepere(m: number, p: number, nomDroite = '(d)') {
+/** Une droite parallèle à l'axe des ordonnées, d'équation x = c */
+export function droiteVerticale(c: number, nomDroite = '(d)') {
   const g = grilleRepere(-5, 5, -5, 5, 22)
+  let r = g.r + ligne({ x: g.X(c), y: g.Y(-5) }, { x: g.X(c), y: g.Y(5) }, `stroke="${ROUGE}" stroke-width="2.6"`)
+  r += ecrit({ x: g.X(c) + 22, y: g.Y(3.6) }, nomDroite, { taille: 16, couleur: ROUGE, italique: true })
+  return svg(g.L, g.H, r)
+}
+
+/** Une droite y = mx + p dans le repère [−5 ; 5]² ; `points` : des points
+ *  marqués dessus (la correction d'un tracé montre les points utilisés) */
+export function droiteRepere(m: number, p: number, nomDroite = '(d)', points: { x: number; y: number }[] = []) {
+  const g = grilleRepere(-5, 5, -5, 5, 22)
+  const marques = points.filter(q => Math.abs(q.x) <= 5 && Math.abs(q.y) <= 5).map(q => `<circle cx="${f2(g.X(q.x))}" cy="${f2(g.Y(q.y))}" r="4.5" fill="${ROUGE}" stroke="none"/>`).join('')
   // Les deux bouts : là où la droite sort du carré [−5,5]²
   const pts: P[] = []
   for (const x of [-5, 5]) { const y = m * x + p; if (y >= -5 && y <= 5) pts.push({ x, y }) }
@@ -845,7 +856,7 @@ export function droiteRepere(m: number, p: number, nomDroite = '(d)') {
   let r = g.r + ligne({ x: g.X(a.x), y: g.Y(a.y) }, { x: g.X(b.x), y: g.Y(b.y) }, `stroke="${ROUGE}" stroke-width="2.6"`)
   const e = { x: a.x + (b.x - a.x) * 0.82, y: a.y + (b.y - a.y) * 0.82 }
   r += ecrit({ x: g.X(e.x) + 22, y: g.Y(e.y) + 4 }, nomDroite, { taille: 16, couleur: ROUGE, italique: true })
-  return svg(g.L, g.H, r)
+  return svg(g.L, g.H, r + marques)
 }
 
 /** Une courbe de données : une valeur par graduation de l'axe des
