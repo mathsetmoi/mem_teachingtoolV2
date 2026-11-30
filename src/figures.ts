@@ -833,13 +833,12 @@ export function courbeFonction(noeuds: P[], nomCourbe = 'f', fenetre?: { ymin: n
   return svg(g.L, g.H, r)
 }
 
-/** La droite y = m x + p dans un repère quadrillé (de −5 à 5), son nom à côté */
 /** Une droite parallèle à l'axe des ordonnées, d'équation x = c */
 export function droiteVerticale(c: number, nomDroite = '(d)') {
   const g = grilleRepere(-5, 5, -5, 5, 22)
   let r = g.r + ligne({ x: g.X(c), y: g.Y(-5) }, { x: g.X(c), y: g.Y(5) }, `stroke="${ROUGE}" stroke-width="2.6"`)
   r += ecrit({ x: g.X(c) + 22, y: g.Y(3.6) }, nomDroite, { taille: 16, couleur: ROUGE, italique: true })
-  return svg(g.L, g.H, r)
+  return svg(g.L, g.H, r, 'fig fig-grande')
 }
 
 /** Une droite y = mx + p dans le repère [−5 ; 5]² ; `points` : des points
@@ -856,7 +855,7 @@ export function droiteRepere(m: number, p: number, nomDroite = '(d)', points: { 
   let r = g.r + ligne({ x: g.X(a.x), y: g.Y(a.y) }, { x: g.X(b.x), y: g.Y(b.y) }, `stroke="${ROUGE}" stroke-width="2.6"`)
   const e = { x: a.x + (b.x - a.x) * 0.82, y: a.y + (b.y - a.y) * 0.82 }
   r += ecrit({ x: g.X(e.x) + 22, y: g.Y(e.y) + 4 }, nomDroite, { taille: 16, couleur: ROUGE, italique: true })
-  return svg(g.L, g.H, r + marques)
+  return svg(g.L, g.H, r + marques, 'fig fig-grande')
 }
 
 /** Une courbe de données : une valeur par graduation de l'axe des
