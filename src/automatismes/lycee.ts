@@ -12,6 +12,7 @@ import { AUTOMATISMES_1RE_SUITES, COURS_1RE_SUITES } from './premiere-suites'
 import { ensemble, facteur, fracDec, intervalle, pct, polynome, solutions } from './lycee-outils'
 export { ensemble, facteur, fracDec, intervalle, pct, polynome, solutions }
 import { AUTOMATISMES_1RE_SECOND_DEGRE, COURS_1RE_SECOND_DEGRE } from './premiere-second-degre'
+import { AUTOMATISMES_1RE_DERIVATION, COURS_1RE_DERIVATION } from './premiere-derivation'
 import { AUTOMATISMES_2NDE_NOMBRES_REELS, COURS_2NDE_NOMBRES_REELS, phraseATrou } from './seconde-nombres-reels'
 import { AUTOMATISMES_2NDE_GEOMETRIE, COURS_2NDE_GEOMETRIE, D2_GEOMETRIE } from './seconde-geometrie'
 import { PRENOMS, arrondi, choix, coord, deg, ent, etL, frac, grandNb, irreductible, lettre, melange, mot, nb, notions, pgcd, pt, pts, relNonNul, tableau, unTrou, une, unite } from './outils'
@@ -914,13 +915,14 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
     id: '1re-tracer-droite', theme: D1_DERIVATION, titre: 'Tracer une droite : deux de ses points', competence: 0,
     programme: 'Tracer une droite donnée par son équation réduite ou par un point et son coefficient directeur.',
     generer() {
-      const m = relNonNul(1, 4), p = ent(-5, 5)
+      // La correction montre la droite tracée et ses points (30 novembre 2026)
+      const m = relNonNul(1, 3), p = ent(-3, 3)
       if (Math.random() < 0.5) {
         const x = choix([1, 2, -1, -2, 3])
-        return { enonce: `Pour tracer la droite d'équation $y = ${polynome([m, p])}$, donner son point d'abscisse $0$ et son point d'abscisse $${x}$.`, reponse: mot(`$${coord(0, p)}$ et $${coord(x, m * x + p)}$`) }
+        return { enonce: `Pour tracer la droite d'équation $y = ${polynome([m, p])}$, donner son point d'abscisse $0$ et son point d'abscisse $${x}$.`, reponse: mot(`$${coord(0, p)}$ et $${coord(x, m * x + p)}$`), figureReponse: F.droiteRepere(m, p, '(d)', [{ x: 0, y: p }, { x, y: m * x + p }]) }
       }
       const P = pt(), xa = ent(-4, 4), ya = ent(-4, 4), d = choix([1, 2])
-      return { enonce: `Une droite passe par $${P}${coord(xa, ya)}$ et a pour coefficient directeur $${nb(m)}$. Donner les coordonnées de son point d'abscisse $${nb(xa + d)}$.`, reponse: coord(xa + d, ya + m * d) }
+      return { enonce: `Une droite passe par $${P}${coord(xa, ya)}$ et a pour coefficient directeur $${nb(m)}$. Donner les coordonnées de son point d'abscisse $${nb(xa + d)}$.`, reponse: coord(xa + d, ya + m * d), figureReponse: F.droiteRepere(m, ya - m * xa, '(d)', [{ x: xa, y: ya }, { x: xa + d, y: ya + m * d }]) }
     },
   },
   {
@@ -1039,6 +1041,8 @@ export const AUTOMATISMES_1RE: Automatisme[] = [
   ...AUTOMATISMES_1RE_SUITES,
   // Second degré : les lignes OFFI revues le 30 novembre 2026 (premiere-second-degre.ts)
   ...AUTOMATISMES_1RE_SECOND_DEGRE,
+  // Dérivation : les lignes OFFI revues le 30 novembre 2026 (premiere-derivation.ts)
+  ...AUTOMATISMES_1RE_DERIVATION,
 ]
 
 // =============================================================
@@ -1189,15 +1193,9 @@ export const COURS_1RE: QuestionCours[] = [
     ['Le signe d\'une fonction sur sa courbe',
       () => { const f = nomF(), a = ent(-5, 0), b = ent(1, 6); return [`La fonction $${f}$ est strictement positive sur $${intervalle(nb(a), nb(b), false, false)}$. Où est sa courbe sur cet intervalle ?`, 'au-dessus de l\'axe des abscisses'] }],
   ]),
-  ...n1(D1_DERIVATION, [
-    ['Le coefficient directeur',
-      () => { const [A, B] = pts(2); return [`Quelle formule donne le coefficient directeur de la droite $(${A}${B})$ ?`, `$\\frac{y_${B} - y_${A}}{x_${B} - x_${A}}$`] },
-      () => { const m = relNonNul(1, 5), p = relNonNul(1, 5); return [`Sur la droite $y = ${polynome([m, p])}$, de combien varie $y$ quand $x$ augmente de $1$ ?`, `de $${nb(m)}$, le coefficient directeur`] }],
-    ['L\'ordonnée à l\'origine',
-      () => { const m = relNonNul(1, 5), p = relNonNul(1, 5); return [`Que représente $${nb(p)}$ pour la droite $y = ${polynome([m, p])}$ ?`, `l'ordonnée à l'origine : la droite coupe l'axe des ordonnées au point $${coord(0, p)}$`] }],
-    ['Tracer une droite',
-      () => { const m = relNonNul(1, 4), p = ent(-4, 4); return [`De quoi a-t-on besoin pour tracer la droite d'équation $y = ${polynome([m, p])}$ ?`, `de deux de ses points, par exemple $${coord(0, p)}$ et $${coord(1, m + p)}$`] }],
-  ]),
+  // Dérivation : les questions de cours sont dans premiere-derivation.ts
+  // (30 novembre 2026), en phrases à compléter ; les anciennes y sont reprises
+  ...COURS_1RE_DERIVATION,
   ...n1(D1_VARIABLES, [
     ['Moyenne et transformation',
       () => { const m = ent(8, 15), k = ent(2, 5); return une([`Une série a pour moyenne $${m}$. On ajoute $${k}$ à chaque valeur. Que devient la moyenne ?`, `elle augmente de $${k}$ : $${m + k}$`], [`Une série a pour moyenne $${m}$. On multiplie chaque valeur par $${k}$. Que devient la moyenne ?`, `elle est multipliée par $${k}$ : $${m * k}$`]) }],

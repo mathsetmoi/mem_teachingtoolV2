@@ -315,6 +315,28 @@ ok(flashSD.length === 5 && flashSD.every(q => /^1re-(sd-|produit-nul|signe-|deve
 await p.keyboard.press('c'); await p.waitForTimeout(800)
 if (process.env.CAPTURE_SD) await p.screenshot({ path: process.env.CAPTURE_SD })
 await p.click('.bandeau-flash .fermer').catch(() => {})
+// La dérivation de 1re : trois lignes sous « Fonctions et représentations »
+await p.click('button[title^="Automatismes"]')
+await p.waitForSelector('dialog.dialogue-flash[open]')
+await p.evaluate(() => { for (let k = 0, c; k < 200 && (c = document.querySelector('.themes-niveau:not([hidden]) input:checked')); k++) c.click() })
+const sousDomDer = await p.evaluate(() => {
+  const s = document.querySelector('.themes-niveau[data-niveau="1re"] .case-competence[value="1re/Dérivation/0"]')?.closest('li.sous-domaine')
+  return { nom: s?.querySelector('.nom-sous-domaine')?.textContent, lignes: s ? s.querySelectorAll('li[data-type="OFFI"]').length : 0 }
+})
+ok(sousDomDer.nom === 'Fonctions et représentations' && sousDomDer.lignes === 3, 'P) Dérivation : trois lignes OFFI sous « Fonctions et représentations »', sousDomDer)
+await p.evaluate(() => { for (const k of [0, 1, 2]) document.querySelector(`.case-competence[value="1re/Dérivation/${k}"]`).click() })
+if (process.env.CAPTURE_DER_REGLAGE) {
+  await p.evaluate(() => { const s = document.querySelector('.case-competence[value="1re/Dérivation/0"]').closest('li.sous-domaine'); s.closest('.enfants').hidden = false; s.closest('.arbre-theme').querySelector(':scope > .enfants').hidden = false; s.scrollIntoView({ block: 'center' }) })
+  await p.waitForTimeout(300)
+  await p.screenshot({ path: process.env.CAPTURE_DER_REGLAGE })
+}
+await p.click('.dialogue-flash .lancer')
+await p.waitForTimeout(1500)
+const flashDer = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => q.id))
+ok(flashDer.length === 5 && flashDer.every(id => /^1re-(der-|tracer-droite|lire-equation|coefficient-directeur)/.test(id) || /^cours-1re-Dérivation/.test(id)), 'P) Un flash de la dérivation : ses exercices et ses questions de cours', flashDer)
+await p.keyboard.press('c'); await p.waitForTimeout(800)
+if (process.env.CAPTURE_DER) await p.screenshot({ path: process.env.CAPTURE_DER })
+await p.click('.bandeau-flash .fermer').catch(() => {})
 
 // ---------- I. L'arbre du collège ----------
 await p.keyboard.press('Escape').catch(() => {})
