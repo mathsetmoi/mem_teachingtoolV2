@@ -5,13 +5,18 @@
 // coller avec le PDF joint. Rien n'est envoyé par l'outil.
 // La page de garde : la date et le chapitre, « Ce qu'on a fait » (le texte
 // du cahier de textes de Publier, sans ses marques **gras** et __souligné__),
-// le lien du replay et son QR (seulement si la séance a un lien).
+// le lien du replay et son QR (seulement si la séance a un lien) ; les
+// questions de la séance (ses repères), chacune avec son petit QR, quand
+// la séance a un lien et que Publier les met sur la fiche.
 // Ce fichier : le texte (pur, testé sous Node) et la peinture de la page de
 // garde (un canevas).
 // =============================================================
 import type { Papier } from '../sorties/mise-en-page'
 import { PX_PAR_MM, DPR_PDF } from '../sorties/mise-en-page'
 import { peindreQr } from './qr'
+
+/** Au plus tant de questions sur la page de garde (deux rangées de quatre) */
+export const QUESTIONS_SUR_LA_FICHE = 8
 
 export interface FicheAbsent {
   /** « lundi 16 novembre » */
@@ -24,6 +29,9 @@ export interface FicheAbsent {
   texte: string
   /** Le lien du replay (null : la séance n'est pas encore publiée) */
   lien: string | null
+  /** Les questions de la séance (ses repères, voir seances.ts) et le lien
+   *  de chacune (null : pas encore publiée) ; facultatif */
+  questions?: { nom: string; lien: string | null }[]
 }
 
 /** Le texte du cahier de textes sans les marques de Pronote (**gras**,
@@ -40,6 +48,11 @@ export function messageEleveAbsent(f: FicheAbsent): string {
   lignes.push(texte || f.titre)
   lignes.push('')
   if (f.lien) lignes.push(`Pour revoir la séance : ${f.lien}`)
+  const questions = (f.questions ?? []).filter(q => q.lien)
+  if (questions.length) {
+    lignes.push('Chaque question, pour chercher avant de voir la correction :')
+    for (const q of questions) lignes.push(`• ${q.nom} : ${q.lien}`)
+  }
   lignes.push('Les pages du tableau sont dans le PDF joint.')
   return lignes.join('\n')
 }
@@ -86,11 +99,28 @@ export function peindrePageDeGarde(x: CanvasRenderingContext2D, pap: Papier, f: 
   x.font = `${14 * s}px ${police}`
   const texte = texteSansMarques(f.texte) || 'Les pages du tableau sont à la suite.'
   const lignes = couperEnLignes(texte, largeur, t => x.measureText(t).width)
-  const pas = 7.4 * mm, basTexte = pap.px.h - (f.lien ? 95 : 30) * mm
+  // Les questions avec un lien : une rangée de petits QR, au-dessus du grand
+  const questions = f.lien ? (f.questions ?? []).filter((q): q is { nom: string; lien: string } => !!q.lien).slice(0, QUESTIONS_SUR_LA_FICHE) : []
+  const hautQuestions = questions.length ? (Math.ceil(questions.length / 4) * 44 + 12) * mm : 0
+  const pas = 7.4 * mm, basTexte = pap.px.h - (f.lien ? 95 : 30) * mm - hautQuestions
   for (const l of lignes) {
     if (y > basTexte) { ecrire('…', 14); y += pas; break }
     if (l) ecrire(l, 14)
     y += l ? pas : pas / 2
+  }
+  if (questions.length) {
+    let yq = pap.px.h - 85 * mm - hautQuestions
+    x.font = `700 ${15 * s}px ${police}`; x.fillStyle = '#1b2230'
+    x.fillText('Chaque question : cherche, puis regarde la correction', gauche, yq + 6 * mm)
+    yq += 10 * mm
+    const colonne = largeur / 4, cote = 28 * mm
+    questions.forEach((q, i) => {
+      const cx = gauche + (i % 4) * colonne, cy = yq + Math.floor(i / 4) * 44 * mm
+      peindreQr(x, q.lien, cx - 2 * mm, cy, cote)
+      x.font = `${11 * s}px ${police}`; x.fillStyle = '#1b2230'
+      const l = couperEnLignes(q.nom, colonne - 4 * mm, t => x.measureText(t).width)
+      l.slice(0, 2).forEach((m, k) => x.fillText(m, cx, cy + cote + (4 + k * 4.5) * mm))
+    })
   }
   if (f.lien) {
     y = Math.max(y + 8 * mm, pap.px.h - 85 * mm)
