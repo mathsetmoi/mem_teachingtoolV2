@@ -105,6 +105,8 @@ export class SelectionSuivie extends Set<string> {
 export interface ActionMessage { libelle: string; faire: (e?: MouseEvent) => void; cle?: string; garder?: boolean; duree?: number }
 
 export interface Interface {
+  /** L'élément de l'outil : les petites fenêtres s'y posent */
+  readonly racine: HTMLElement
   maj(): void
   editerFormule(latex: string, ecranX: number, ecranY: number): Promise<string | null>
   /** Un message en bas de l'écran ; avec une action (ou plusieurs), un

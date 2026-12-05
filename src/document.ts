@@ -11,10 +11,10 @@ import { IndexeddbPersistence } from 'y-indexeddb'
 import type { Fond, Forme, Trait } from './types'
 import type { Morceau } from './revoir/instruments-film'
 import { FOND_NEUF, uid } from './types'
-import type { FicheSeance, SeanceDuClasseur } from './seances'
+import type { FicheSeance, QuestionSeance, SeanceDuClasseur } from './seances'
 import type { Activite, TexteCahier } from './resume/fiche'
 import { activiteValable } from './resume/fiche'
-import { complementsDe, ficheValable, migration, nomDeSeance, rangerLesPages, rangsDeLOrdre, seanceDuJourDe } from './seances'
+import { complementsDe, ficheValable, questionsDe, migration, nomDeSeance, rangerLesPages, rangsDeLOrdre, seanceDuJourDe } from './seances'
 import { seancesDuFilm } from './revoir/exporter'
 
 export const ORIGINE_LOCALE = 'locale'
@@ -1024,6 +1024,40 @@ export class Tableau {
     if (!ficheValable(f)) return false
     const c = complementsDe(f)
     const g: FicheSeance = { ...f, complements: [...c, Math.max(t, c[c.length - 1] ?? -Infinity)] }
+    this.doc.transact(() => this.seances.set(id, g))
+    return true
+  }
+
+  /** La fiche d'une séance note un repère de question (voir seances.ts,
+   *  « Les repères de question ») : hors film, hors annulation. Deux repères
+   *  à la même heure n'en font qu'un (le dernier). Faux : pas de fiche. */
+  poserQuestion(id: string, q: QuestionSeance): boolean {
+    this.ecrireLesSeances()
+    const f = this.seances.get(id)
+    if (!ficheValable(f)) return false
+    const l = questionsDe(f).filter(x => x.t !== q.t)
+    this.doc.transact(() => this.seances.set(id, { ...f, questions: questionsDe({ debut: 0, questions: [...l, q] }) }))
+    return true
+  }
+
+  /** Change un repère de question (repéré par son heure) : son nom (vide :
+   *  le nom par défaut), libre ou non ; null le supprime. Hors film, hors
+   *  annulation. Faux : pas de fiche ou pas de repère à cette heure. */
+  changerQuestion(id: string, t: number, c: { nom?: string; libre?: boolean } | null): boolean {
+    const f = this.seances.get(id)
+    if (!ficheValable(f)) return false
+    const l = questionsDe(f)
+    const i = l.findIndex(x => x.t === t)
+    if (i < 0) return false
+    if (c === null) l.splice(i, 1)
+    else {
+      const q: QuestionSeance = { ...l[i] }
+      if (c.nom !== undefined) { if (c.nom.trim()) q.nom = c.nom.trim(); else delete q.nom }
+      if (c.libre !== undefined) { if (c.libre) q.libre = true; else delete q.libre }
+      l[i] = questionsDe({ debut: 0, questions: [q] })[0] ?? l[i]
+    }
+    const g: FicheSeance = { ...f }
+    if (l.length) g.questions = l; else delete g.questions
     this.doc.transact(() => this.seances.set(id, g))
     return true
   }

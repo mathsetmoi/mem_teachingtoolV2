@@ -15,7 +15,7 @@
 // I. L'accord du dossier refusé : la fenêtre se déplie, dit de le choisir à nouveau, rien n'est écrit.
 import { chromium } from '../commun/playwright.mjs'
 
-const DEV = 'http://localhost:5173/'
+const DEV = process.env.DEV ?? 'http://localhost:5173/'
 let echecs = 0
 const ok = (c, m, d) => { if (!c) echecs++; console.log(c ? '✓' : '✗ ÉCHEC', m, !c && d !== undefined ? '— ' + JSON.stringify(d).slice(0, 800) : '') }
 const erreurs = []

@@ -60,6 +60,12 @@ describe('la fiche pour un élève absent', () => {
     expect(m).toContain('Séance du 16 novembre')
     expect(m).not.toContain('revoir la séance')
   })
+  it('avec les questions de la séance : le lien de chacune', () => {
+    const m = messageEleveAbsent({ ...f, questions: [{ nom: 'Exercice 2 b', lien: `${LIEN}&c=3` }, { nom: 'Question 2', lien: null }] })
+    expect(m).toContain('Chaque question, pour chercher avant de voir la correction :')
+    expect(m).toContain(`• Exercice 2 b : ${LIEN}&c=3`)
+    expect(m).not.toContain('Question 2')
+  })
   it('nomme le PDF', () => {
     expect(nomDeLaFiche('16 novembre', 'Fonctions affines')).toBe('Séance du 16 novembre - Fonctions affines.pdf')
     expect(nomDeLaFiche('16 novembre', 'Pythagore : cours/exos')).toBe('Séance du 16 novembre - Pythagore cours exos.pdf')

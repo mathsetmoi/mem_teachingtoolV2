@@ -322,6 +322,8 @@ export class UI implements Interface {
   /** Le panneau « Courbes » : tracer une fonction (voir courbes/panneau.ts) */
   courbes!: Courbes
   boutonCourbes?: HTMLButtonElement
+  /** Le bouton « Question » (un repère de question, touche Q) : caché entre 900 et 1300 px, comme Courbe */
+  boutonQuestion?: HTMLButtonElement
   /** Le flash d'automatismes (voir flash.ts) */
   flash!: Flash
   choixInstruments!: HTMLDivElement

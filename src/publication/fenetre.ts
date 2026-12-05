@@ -23,7 +23,8 @@ import * as Y from 'yjs'
 import type { App } from '../app'
 import { exporter, pagesAPublier, pagesDeLaSeance, seancesAPublier } from '../revoir/exporter'
 import type { Seance, SeanceExplicite } from '../revoir/exporter'
-import { deLaSeance, libelleSeance } from '../seances'
+import { deLaSeance, libelleSeance, nomDeQuestion } from '../seances'
+import type { QuestionSeance } from '../seances'
 import type { FilmEleve } from '../revoir/format'
 import { ErreurFilm, ecrireFilm, lireFilm } from '../revoir/format'
 import { Bobine } from '../revoir/bobine'
@@ -45,6 +46,7 @@ import { ouvrirQrEnGrand, svgQr } from './qr'
 import { messageEleveAbsent, nomDeLaFiche, peindrePageDeGarde } from './fiche-absent'
 import type { FicheAbsent } from './fiche-absent'
 import { exporterPdf } from '../sorties/export-pdf'
+import { icone } from '../icones'
 
 /** Ce qu'on retient d'une séance publiée, dans le document du professeur
  *  (jamais dans le film élève) : de quoi republier au même lien */
@@ -155,12 +157,19 @@ export class Publication {
           <p class="p-resume-seance"></p>
           <p class="p-resume-lieu"></p>
           <p class="p-resume-titre" hidden></p>
+          <p class="p-resume-questions" hidden></p>
           <p><button type="button" class="secondaire petit p-modifier" title="Changer la séance, les pages, le titre, le dossier ou le Drive">Modifier…</button></p>
         </div>
         <label class="champ"><span>Séance</span><select class="p-seance"></select></label>
         <label class="champ"><span>Deux cours se suivent de près ? Séparer les séances aux pauses de plus de</span>
           <select class="p-decoupage">${DECOUPAGES.map(m => `<option value="${m}">${m} minutes</option>`).join('')}</select></label>
         <fieldset class="p-pages"><legend>Pages où l'on a écrit pendant la séance</legend><div class="cases"></div></fieldset>
+        <fieldset class="p-questions" hidden><legend>Questions de la séance</legend>
+          <p class="p-q-aide">Le replay s'arrête avant chaque question. Cliquez sur la frise pour en ajouter une oubliée.</p>
+          <div class="p-frise" role="group" aria-label="La séance, geste après geste : cliquer pour ajouter une question"></div>
+          <ol class="p-liste-questions"></ol>
+          <label class="case p-q-fiche"><input type="checkbox" checked><span>Mettre les questions et leur QR sur la fiche de l'élève absent</span></label>
+        </fieldset>
         <div class="p-cahier" hidden>
           <label class="p-cahier-champ"><span>Texte pour le cahier de textes (vous pouvez le corriger)</span>
             <textarea class="p-texte-cahier" rows="4" maxlength="2000" spellcheck="true"></textarea></label>
@@ -280,6 +289,8 @@ export class Publication {
       if ((e.target as HTMLElement).closest('.p-comptes')) { this.majNouveauLien(); this.majGoogle(); this.majPronote() }
       if ((e.target as HTMLElement).closest('.p-lieu, .p-pages, .p-comptes, .p-nouveau-lien')) this.majVerifications()
       if ((e.target as HTMLElement).closest('.p-pages, .p-comptes')) this.majResume()
+      // Les liens des questions : selon les pages cochées et le Drive choisi
+      if ((e.target as HTMLElement).closest('.p-pages, .p-comptes, .p-lieu, .p-nouveau-lien')) this.majQuestions()
     })
 
     if (!this.enLigne) {
@@ -345,6 +356,11 @@ export class Publication {
     d.querySelector('.p-resume-lieu')!.textContent = t.lieu
     const pt = d.querySelector('.p-resume-titre') as HTMLElement
     pt.hidden = t.titre === null; pt.textContent = t.titre ?? ''
+    // Les questions de la séance : une ligne ici, leur liste en dépliant (« Modifier… »)
+    const pages = new Set(this.pagesChoisies())
+    const n = (this.questionsChoisies()?.questions ?? []).filter(q => pages.has(q.page)).length, pq = d.querySelector('.p-resume-questions') as HTMLElement
+    pq.hidden = !n
+    pq.textContent = n === 1 ? '1 question : le replay s\'arrête avant sa correction' : `${n} questions : le replay s'arrête avant chaque correction`
   }
 
   /** Dans un dossier de l'ordinateur, ou sur le Drive avec la connexion Google ? */
@@ -445,7 +461,157 @@ export class Publication {
     this.preparerTexte()
     this.majNouveauLien()
     this.majVerifications()
+    this.majQuestions()
     this.majResume()
+  }
+
+  // ----- Les repères de question (voir seances.ts) -----
+  /** La séance choisie (explicite) et ses repères de question */
+  private questionsChoisies(): { id: string; questions: QuestionSeance[] } | null {
+    const x = this.seance as Partial<SeanceExplicite>
+    if (!x.id) return null
+    const s = this.app.tableau.seancesDuClasseur().find(y => y.id === x.id)
+    return s ? { id: s.id, questions: s.questions } : null
+  }
+
+  /** Le lien d'une question : celui de la séance, ouvert sur son chapitre
+   *  dans le film de ce qui est choisi (null : pas de lien, ou la question
+   *  n'est pas dans le film : sa page n'est pas cochée, rien ne la suit) */
+  private lienDeQuestion(q: QuestionSeance, film: FilmEleve | null = null): string | null {
+    const lien = this.lienPublie() ?? this.lienDeja()
+    if (!lien) return null
+    const f = film ?? this.film()
+    const c = f.chapitres.findIndex(ch => ch.question?.cle === q.t)
+    if (c < 0) return null
+    const u = new URL(lien)
+    if (c > 0) u.searchParams.set('c', String(c + 1)); else u.searchParams.delete('c')
+    return u.toString()
+  }
+
+  /** Le lien qu'on vient de publier (null : rien publié dans cette fenêtre) */
+  private lienPublie(): string | null {
+    const r = this.d?.querySelector('.p-resultat') as HTMLElement | null
+    const v = (this.d?.querySelector('.p-lien') as HTMLInputElement | null)?.value
+    return r && !r.hidden && v ? v : null
+  }
+
+  /** Les gestes de la séance choisie, sur les pages cochées : la frise */
+  private gestesDeLaFrise(): { t: number; page: string }[] {
+    const s = this.seance, film = this.app.tableau.film.toArray(), pages = new Set(this.pagesChoisies())
+    const r: { t: number; page: string }[] = []
+    for (let i = Math.max(0, s.de); i <= Math.min(s.a, film.length - 1); i++) {
+      const e = film[i]
+      if (e.seulOrdre || e.naissance || e.rangement || e.reglage || !e.page || !pages.has(e.page)) continue
+      r.push({ t: e.t, page: e.page })
+    }
+    return r
+  }
+
+  /** La liste des questions de la séance choisie, et sa frise */
+  private majQuestions() {
+    const d = this.d
+    if (!d) return
+    const bloc = d.querySelector('.p-questions') as HTMLElement
+    const qc = this.questionsChoisies()
+    bloc.hidden = !qc
+    if (!qc) return
+    const t = this.app.tableau, ordre = t.ordre.toArray()
+    const film = qc.questions.length ? this.film() : null
+    const liste = d.querySelector('.p-liste-questions') as HTMLElement
+    liste.innerHTML = ''
+    qc.questions.forEach((q, i) => {
+      const sa = t.seanceDe(q.page), k = sa ? sa.pages.indexOf(q.page) : ordre.indexOf(q.page)
+      const lien = film ? this.lienDeQuestion(q, film) : null
+      const dansLeFilm = !!film?.chapitres.some(ch => ch.question?.cle === q.t)
+      const li = document.createElement('li')
+      li.className = 'p-question'
+      li.innerHTML = `
+        <div class="p-q-ligne">
+          <input type="text" class="p-q-nom" maxlength="60" aria-label="Nom de la question ${i + 1}">
+          <label class="case p-q-cherche"><input type="checkbox"><span>Cherche d'abord</span></label>
+          <button type="button" class="secondaire petit p-q-suppr" aria-label="Supprimer ce repère" title="Supprimer ce repère">×</button>
+        </div>
+        <div class="p-q-ligne p-q-bas">
+          <span class="p-q-ou"></span>
+          ${lien ? '<span class="p-q-qr"></span><button type="button" class="secondaire petit p-q-copier">Copier le lien</button><button type="button" class="secondaire petit p-q-grand">QR en grand</button>' : ''}
+        </div>`
+      const nom = li.querySelector('.p-q-nom') as HTMLInputElement
+      nom.value = q.nom ?? ''; nom.placeholder = `Question ${i + 1}`
+      nom.addEventListener('change', () => { t.changerQuestion(qc.id, q.t, { nom: nom.value }); this.majQuestions() })
+      const cherche = li.querySelector('.p-q-cherche input') as HTMLInputElement
+      cherche.checked = !q.libre
+      cherche.addEventListener('change', () => { t.changerQuestion(qc.id, q.t, { libre: !cherche.checked }); this.majQuestions() })
+      li.querySelector('.p-q-suppr')!.addEventListener('click', () => { t.changerQuestion(qc.id, q.t, null); this.majQuestions() })
+      ;(li.querySelector('.p-q-ou') as HTMLElement).textContent = `${k >= 0 ? `Page ${k + 1}` : 'Page jetée'} · ${heure(q.t)}${dansLeFilm ? '' : ' · pas dans le replay (page non cochée, ou rien après)'}`
+      if (lien) {
+        ;(li.querySelector('.p-q-qr') as HTMLElement).innerHTML = svgQr(lien, 48)
+        li.querySelector('.p-q-copier')!.addEventListener('click', () => this.copier(lien, 'Lien de la question copié'))
+        li.querySelector('.p-q-grand')!.addEventListener('click', () => ouvrirQrEnGrand(lien, nomDeQuestion(q, i)))
+      }
+      liste.appendChild(li)
+    })
+    ;(bloc.querySelector('legend') as HTMLElement).textContent = qc.questions.length ? `Questions de la séance (${qc.questions.length})` : 'Questions de la séance'
+    ;(bloc.querySelector('.p-q-fiche') as HTMLElement).hidden = !qc.questions.length
+    this.dessinerFrise(qc)
+  }
+
+  /** La frise : les gestes de la séance, par page ; un drapeau par question ;
+   *  un clic ajoute une question juste avant le geste cliqué */
+  private dessinerFrise(qc: { id: string; questions: QuestionSeance[] }) {
+    const d = this.d!, frise = d.querySelector('.p-frise') as HTMLElement
+    const gestes = this.gestesDeLaFrise(), n = gestes.length
+    frise.innerHTML = ''
+    frise.hidden = n < 2
+    if (n < 2) return
+    const t = this.app.tableau
+    // Les pages, en morceaux de la frise (à la largeur de leurs gestes)
+    const morceaux: { page: string; nb: number }[] = []
+    for (const g of gestes) {
+      const m = morceaux[morceaux.length - 1]
+      if (m && m.page === g.page) m.nb++; else morceaux.push({ page: g.page, nb: 1 })
+    }
+    const barre = document.createElement('div')
+    barre.className = 'p-frise-barre'
+    for (const m of morceaux) {
+      const sa = t.seanceDe(m.page), k = sa ? sa.pages.indexOf(m.page) : -1
+      const el = document.createElement('span')
+      el.className = 'p-frise-page'; el.style.flex = String(m.nb)
+      el.textContent = k >= 0 ? `Page ${k + 1}` : ''
+      barre.appendChild(el)
+    }
+    frise.appendChild(barre)
+    for (const q of qc.questions) {
+      const j = gestes.findIndex(g => g.t >= q.t)
+      if (j < 0) continue
+      const f = document.createElement('span')
+      f.className = 'p-frise-drapeau'; f.style.left = `${(j / n) * 100}%`
+      f.innerHTML = icone('question')
+      f.setAttribute('aria-hidden', 'true')
+      frise.appendChild(f)
+    }
+    const ajouter = (fraction: number) => {
+      const j = Math.max(1, Math.min(n - 1, Math.round(fraction * n)))
+      const g = gestes[j]
+      // Juste avant ce geste ; jamais sur une question déjà posée
+      let tq = g.t - 1
+      while (qc.questions.some(q => q.t === tq)) tq--
+      if (tq <= gestes[j - 1].t) return this.etat('Il y a déjà une question à cet endroit.')
+      t.poserQuestion(qc.id, { t: tq, page: g.page })
+      this.majQuestions()
+    }
+    barre.addEventListener('click', e => {
+      const r = barre.getBoundingClientRect()
+      if (r.width > 0) ajouter((e.clientX - r.left) / r.width)
+    })
+    // Au clavier : un bouton, qui ajoute une question au milieu de la page qu'on regarde
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'lien p-frise-clavier'
+    b.textContent = 'Ajouter une question au geste suivant de la page affichée'
+    b.addEventListener('click', () => {
+      const j = gestes.findIndex(g => g.page === this.app.page)
+      ajouter(((j < 0 ? n / 2 : j + 1)) / n)
+    })
+    frise.appendChild(b)
   }
 
   // ----- Le texte du cahier de textes (voir resume/) -----
@@ -594,6 +760,8 @@ export class Publication {
     ;(d.querySelector('.p-qr') as HTMLElement).innerHTML = svgQr(lien, 104)
     ;(d.querySelector('.p-resultat') as HTMLElement).hidden = false
     ;(d.querySelector('.p-deja') as HTMLElement).hidden = true
+    // Les questions ont maintenant leur lien
+    this.majQuestions()
   }
 
   private qrEnGrand(lien: string) {
@@ -611,7 +779,12 @@ export class Publication {
     const bloc = d.querySelector('.p-cahier') as HTMLElement
     const texte = bloc.hidden ? '' : (d.querySelector('.p-texte-cahier') as HTMLTextAreaElement).value
     const chapitre = this.app.classeur.nom
-    const f: FicheAbsent = { jour: jour(s.debut), chapitre, titre: (d.querySelector('.p-titre') as HTMLInputElement).value, texte, lien }
+    // Les questions et leur lien, si la case est cochée (voir majQuestions)
+    const qc = this.questionsChoisies(), avecQuestions = !!qc?.questions.length && (d.querySelector('.p-q-fiche input') as HTMLInputElement).checked
+    const film = avecQuestions ? this.film() : null
+    const questions = avecQuestions && film ? qc!.questions.filter(q => film.chapitres.some(c => c.question?.cle === q.t))
+      .map(q => ({ nom: nomDeQuestion(q, qc!.questions.indexOf(q)), lien: lien ? this.lienDeQuestion(q, film) : null })) : []
+    const f: FicheAbsent = { jour: jour(s.debut), chapitre, titre: (d.querySelector('.p-titre') as HTMLInputElement).value, texte, lien, ...(questions.length ? { questions } : {}) }
     const message = messageEleveAbsent(f)
     let copie = true
     try { await navigator.clipboard.writeText(message) } catch { copie = false }

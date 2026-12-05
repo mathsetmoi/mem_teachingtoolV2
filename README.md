@@ -7028,6 +7028,66 @@ point et la tangente).
 - Essais : `tests/courbes.test.ts`, `essais/navigateur/lot27/C1-courbes.mjs`
   (dans `tout.sh`, partie 2).
 
+## Les repères de question dans le replay (lot 29)
+
+En classe, une touche marque l'endroit où commence une question ; dans le
+replay, la lecture s'arrête juste avant sa correction : l'élève cherche
+d'abord sur son cahier, puis demande la correction. Maquette validée par le
+professeur le 5 décembre 2026 (choix « 1A + 2B » : la touche Q avec un nom
+automatique, et « Cherche d'abord » sur le téléphone).
+
+### Le mode d'emploi
+
+- **Poser un repère.** La touche **Q**, ou le bouton « Question » (le
+  drapeau) de la famille En classe. Entre 900 et 1300 px de large, le bouton
+  passe dans le menu ⋯ ; il est aussi dans la recherche et dans le menu
+  « Plus » du téléphone. Un bandeau confirme : « Repère posé : Question 1 ·
+  page 1 », avec « Renommer » (une petite fenêtre, 60 caractères) et
+  « Annuler ». Le repère ne fait rien à l'écran et n'entre pas dans Ctrl + Z.
+  On le pose quand l'énoncé est écrit, avant la correction.
+- **Pas de repère** en séance passée (lecture), ni dans une séance préparée
+  à l'avance : il se pose pendant le cours.
+- **Publier.** Un bloc « Questions de la séance » : chaque question, son nom
+  (vide = « Question N »), sa case « Cherche d'abord » (cochée au départ),
+  sa page et son heure, et × pour la retirer. Une frise de la séance, page
+  par page : un clic dessus ajoute une question oubliée à cet endroit (au
+  clavier, « Ajouter une question au geste suivant de la page affichée »).
+  Une fois le lien donné : pour chaque question, son lien direct, « Copier
+  le lien » et son QR (« QR en grand »). La case « Mettre les questions et
+  leur QR sur la fiche de l'élève absent » ajoute leurs liens au message pour
+  l'ENT et une rangée de petits QR sur la page de garde.
+- **Chez l'élève.** La lecture s'arrête avant chaque question : une carte en
+  bas, « Question 1 sur 3 », son nom, « Cherche d'abord sur ton cahier. La
+  correction ne se joue que quand tu la demandes. », « Voir la correction »
+  et « Revoir l'explication d'avant ». La vue se cadre sur ce que le
+  professeur voyait au moment du repère. La frise a une marque orange par
+  question ; la liste s'appelle « Pages et questions » (un drapeau devant
+  chaque question). Le lien d'une question ouvre directement son énoncé. Une
+  question sans « Cherche d'abord » est un simple chapitre (« Continuer »).
+
+### Comment c'est fait
+
+- `src/seances.ts` : un champ facultatif `questions` dans la fiche de la
+  séance (`{ t, page, nom?, libre?, vue? }`), rangé comme les compléments :
+  hors du film, hors de Ctrl + Z ; `questionsDe` relit et vérifie,
+  `nomDeQuestion` donne « Question N ». `Document.poserQuestion` et
+  `changerQuestion` (`src/document.ts`) l'écrivent. Un `.memc` d'avant n'a
+  pas ce champ : rien ne change pour lui.
+- `src/app/pages.ts` (`poserQuestion`, `annoncerQuestion`),
+  `src/app/clavier.ts` (Q), `src/questions-vue.ts` (la fenêtre « Renommer »).
+- `src/revoir/exporter.ts` : chaque repère d'une page publiée devient un
+  chapitre du film, au premier geste qui le suit, avec un champ facultatif
+  `question` (`{ cle, cherche?, vue? }`, `src/revoir/format.ts`). Un lecteur
+  d'avant y voit un chapitre ordinaire.
+- `src/revoir/main.ts` : l'arrêt avant la question (`arreterAvantQuestion`,
+  `carteQuestion`, `cadrerSurQuestion`), le lien `&c=N`, la frise et la
+  liste.
+- `src/publication/fenetre.ts` (le bloc et la frise),
+  `src/publication/fiche-absent.ts` (le message et les petits QR).
+- Essais : `tests/reperes-question.test.ts`, `tests/petits-outils.test.ts`,
+  `essais/navigateur/lot29/Q1-reperes-question.mjs` (dans `tout.sh`,
+  partie 2).
+
 ## Ce que fait la v0.1
 
 Outil **Segment** (L) : un petit panneau à côté de l'outil choisit **segment

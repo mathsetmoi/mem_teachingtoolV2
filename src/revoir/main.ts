@@ -8,7 +8,12 @@
 // Ce que l'élève peut faire : rejouer (au rythme du cours, en plus lent ou
 // plus vite), avancer geste par geste, sauter de chapitre en chapitre,
 // zoomer et se déplacer. La lecture s'arrête à la fin de chaque chapitre :
-// on relance quand on a recopié ou compris.
+// on relance quand on a recopié ou compris. Un repère de question posé en
+// classe (touche Q, voir seances.ts) est un chapitre marqué « question » :
+// on s'y arrête AVANT la correction, cadré sur ce que le professeur
+// voyait, et l'élève cherche d'abord ; la correction se joue quand il la
+// demande (« Voir la correction »). Le lien d'une question (&c=…) ouvre
+// directement là.
 // =============================================================
 import 'katex/dist/katex.min.css'
 import './revoir.css'
@@ -196,7 +201,10 @@ async function ouvrir(film: FilmEleve) {
   commandes.hidden = false
   // Un lien vers un chapitre (&c=3) ouvre directement à ce chapitre
   const c = Math.max(1, Math.min(bobine.chapitres.length, Number(params.get('c')) || 0))
-  if (params.get('c') && bobine.chapitres.length > 1) {
+  if (params.get('c') && bobine.chapitres[c - 1]?.question) {
+    // Le lien d'une question : l'énoncé, avant la correction
+    arreterAvantQuestion(c - 1, true)
+  } else if (params.get('c') && bobine.chapitres.length > 1) {
     montrer(bobine.chapitres[c - 1].i, false)
     carteChapitre(c - 1, true)
   } else {
@@ -500,7 +508,8 @@ function suivante() {
   if (k >= bobine.n - 1) { pause(); return carteFin() }
   if (finDeChapitre) {
     arreteIci = k
-    pause(); return carteChapitre(c + 1, false)
+    pause()
+    return bobine.chapitres[c + 1].question ? carteQuestion(c + 1, false) : carteChapitre(c + 1, false)
   }
   // Le geste suivant commence quand celui-ci est fini (son tracé compris), après l'attente
   const facteur = ALLURES[allure].facteur
@@ -519,8 +528,40 @@ function allerAuChapitre(c: number) {
   arreteIci = -1
   c = Math.max(0, Math.min(bobine.chapitres.length - 1, c))
   pause(); fermerCarte()
+  // Une question où l'on cherche d'abord : son énoncé, avant la correction
+  if (bobine.chapitres[c].question?.cherche) return arreterAvantQuestion(c, true)
   montrer(bobine.chapitres[c].i, false)
   annoncer(bobine.chapitres[c].titre)
+}
+
+/** On montre l'image d'avant la question c (son énoncé, sans la
+ *  correction) et sa carte : un lien de question, la liste, la frise */
+function arreterAvantQuestion(c: number, debut: boolean) {
+  if (!bobine) return
+  const ch = bobine.chapitres[c]
+  arreteIci = Math.max(0, ch.i - 1)
+  montrer(Math.max(0, ch.i - 1), false)
+  carteQuestion(c, debut)
+}
+
+/** Le rang d'une question parmi les questions du film (à partir de 1), et leur nombre */
+function rangDeQuestion(c: number): { n: number; total: number } {
+  const l = bobine!.chapitres
+  return { n: l.slice(0, c + 1).filter(x => x.question).length, total: l.filter(x => x.question).length }
+}
+
+/** Cadre la vue sur ce que le professeur voyait quand il a posé le repère,
+ *  dans la partie de l'écran que la carte ne cache pas */
+function cadrerSurQuestion(v: { x: number; y: number; l: number; h: number }) {
+  const r = scene.getBoundingClientRect(), cr = carte.getBoundingClientRect()
+  const l = rendu.l || r.width, hTout = rendu.h || r.height
+  if (!l || !hTout) return
+  const h = carte.hidden ? hTout : Math.max(160, Math.min(hTout, cr.top - r.top - 8))
+  cam.cadrer(v.x + v.l / 2, v.y + v.h / 2, v.l, v.h, l, h)
+  cam.z = Math.min(cam.z, 2.5)
+  cam.x = l / 2 - (v.x + v.l / 2) * cam.z; cam.y = h / 2 - (v.y + v.h / 2) * cam.z
+  vue = 'libre'
+  rendu.toutRedessiner(); majCommandes()
 }
 
 // ---------- Les commandes ----------
@@ -547,7 +588,7 @@ function majCommandes() {
 
 function dessinerMarques() {
   if (!bobine) return
-  marques.innerHTML = bobine.chapitres.slice(1).map((c, i) => `<span style="left:${(c.i / Math.max(1, bobine!.n - 1)) * 100}%" title="${echapper(c.titre)}" data-c="${i + 1}"></span>`).join('')
+  marques.innerHTML = bobine.chapitres.map((c, i) => i === 0 && !c.question ? '' : `<span${c.question ? ' class="question"' : ''} style="left:${(c.i / Math.max(1, bobine!.n - 1)) * 100}%" title="${echapper(c.titre)}" data-c="${i}"></span>`).join('')
 }
 
 function remplirChapitres() {
@@ -555,8 +596,12 @@ function remplirChapitres() {
   const b = bobine
   $('.liste-chapitres').innerHTML = b.chapitres.map((c, i) => {
     const debut = b.temps[c.i], fin = b.temps[b.finDuChapitre(i)]
-    return `<li data-c="${i}"><button type="button"><span class="n">${i + 1}</span><span class="t">${echapper(c.titre)}</span><span class="d">${mmss(debut)} – ${mmss(fin)}</span></button></li>`
+    return `<li data-c="${i}"${c.question ? ' class="question"' : ''}><button type="button"><span class="n">${c.question ? svg('question') : i + 1}</span><span class="t">${echapper(c.titre)}</span><span class="d">${mmss(debut)} – ${mmss(fin)}</span></button></li>`
   }).join('')
+  // Des questions : la liste les montre avec les pages
+  const questions = b.chapitres.some(c => c.question)
+  $('.tiroir h2').textContent = questions ? 'Pages et questions' : 'Pages'
+  $('.b-chapitres').setAttribute('aria-label', questions ? 'Pages et questions' : 'Pages'); $('.b-chapitres').title = questions ? 'Pages et questions' : 'Pages'
   tiroir.querySelectorAll('li').forEach(li => li.querySelector('button')!.addEventListener('click', () => {
     tiroir.hidden = true
     allerAuChapitre(Number((li as HTMLElement).dataset.c))
@@ -628,6 +673,7 @@ window.addEventListener('keydown', e => {
 
 // ---------- Les cartes : affiche, chapitre, fin, erreur ----------
 function carteHTML(html: string, focus = '.principal') {
+  carte.classList.remove('question')
   carte.innerHTML = html
   carte.hidden = false
   const titre = carte.querySelector('h1, h2')
@@ -655,7 +701,8 @@ function carteAffiche() {
       <button type="button" class="principal grand" data-a="lire">${svg('lire')}<span>Rejouer la séance</span></button>
       <button type="button" class="secondaire" data-a="voir">${voir}</button>
     </div>
-    ${arretAuxChapitres && b.chapitres.length > 1 ? '<p class="aide">La lecture s\'arrête à la fin de chaque page : relancez quand vous avez recopié.</p>' : ''}`)
+    ${arretAuxChapitres && b.chapitres.some(c => c.question?.cherche) ? '<p class="aide">La lecture s\'arrête avant chaque correction : cherchez d\'abord sur votre cahier.</p>'
+      : arretAuxChapitres && b.chapitres.length > 1 ? '<p class="aide">La lecture s\'arrête à la fin de chaque page : relancez quand vous avez recopié.</p>' : ''}`)
   brancher({ lire: () => { montrer(0, false); lire() }, voir: () => { fermerCarte(); majCommandes() } })
 }
 
@@ -680,6 +727,31 @@ function carteChapitre(c: number, debut: boolean) {
   brancher({
     continuer: () => { if (k < ch.i - 1 || k > ch.i) montrer(Math.max(0, ch.i - 1), false); lire() },
     // On repart juste avant le chapitre : son premier geste se redessine, et l'on s'arrête à sa fin
+    revoir: () => { fermerCarte(); montrer(Math.max(0, precedent!.i - 1), false); lire() },
+  })
+}
+
+/** L'arrêt avant une question (un repère posé en classe) : son nom, et
+ *  « Cherche d'abord » quand l'élève doit chercher avant la correction ;
+ *  la vue se cadre sur ce que le professeur voyait. debut : on arrive
+ *  directement sur la question (son lien, la liste), sans « Revoir ». */
+function carteQuestion(c: number, debut: boolean) {
+  const b = bobine!, ch = b.chapitres[c], q = ch.question!
+  const precedent = c > 0 ? b.chapitres[c - 1] : null
+  const { n, total } = rangDeQuestion(c)
+  carteHTML(`
+    <p class="surtitre">${svg('question')}<span>Question ${n} sur ${total}</span></p>
+    <h2>${echapper(ch.titre)}</h2>
+    ${q.cherche ? '<p class="details">Cherche d\'abord sur ton cahier. La correction ne se joue que quand tu la demandes.</p>' : ''}
+    <div class="actions">
+      <button type="button" class="principal grand" data-a="continuer">${svg('lire')}<span>${q.cherche ? 'Voir la correction' : 'Continuer'}</span></button>
+      ${precedent && !debut ? '<button type="button" class="secondaire" data-a="revoir">Revoir l\'explication d\'avant</button>' : ''}
+    </div>`)
+  carte.classList.add('question')
+  annoncer(`Question ${n} sur ${total} : ${ch.titre}.${q.cherche ? ' Cherche d\'abord sur ton cahier.' : ''}`)
+  if (q.vue) cadrerSurQuestion(q.vue)
+  brancher({
+    continuer: () => { if (k < ch.i - 1 || k > ch.i) montrer(Math.max(0, ch.i - 1), false); lire() },
     revoir: () => { fermerCarte(); montrer(Math.max(0, precedent!.i - 1), false); lire() },
   })
 }

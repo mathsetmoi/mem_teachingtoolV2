@@ -63,6 +63,8 @@ button, input { font: inherit; color: inherit; }
 .marques span { pointer-events: auto; cursor: pointer; }
 .marques span::before { content: ''; position: absolute; left: -6px; right: -6px; top: -3px; bottom: -3px; }
 .marques span:hover { opacity: 1; }
+/* Un repère de question : un trait orange, plus haut */
+.marques span.question { background: #d9822b; opacity: .9; height: 12px; top: -2px; width: 4px; margin-left: -2px; }
 .rangee { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .temps { font-variant-numeric: tabular-nums; color: var(--encre-douce); font-size: 14px; white-space: nowrap; }
 .boutons { display: flex; gap: 4px; justify-content: center; }
@@ -120,6 +122,11 @@ button, input { font: inherit; color: inherit; }
 .carte .grand { min-height: 56px; font-size: 18px; }
 .carte .grand svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; }
 .carte label.fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* L'arrêt avant une question : la carte en bas, au-dessus de la frise et de ses marques orange ; l'énoncé reste visible au-dessus */
+.carte.question { top: auto; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); text-align: left; padding: 18px 20px; gap: 10px; }
+.carte.question .surtitre { display: flex; align-items: center; gap: 6px; color: #a85a12; font-weight: 700; }
+.carte.question .surtitre svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.carte.question .details { color: var(--encre); }
 .sablier { width: 40px; height: 40px; margin: 8px auto; border-radius: 50%; border: 4px solid var(--bleu-clair); border-top-color: var(--bleu); animation: tourner 900ms linear infinite; }
 @keyframes tourner { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .sablier { animation: none; } }
@@ -143,6 +150,9 @@ button, input { font: inherit; color: inherit; }
 .liste-chapitres .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--chrome); font-weight: 700; font-size: 14px; }
 .liste-chapitres li.ici .n { background: var(--bleu); color: #fff; }
 .liste-chapitres .t { font-weight: 600; }
+.liste-chapitres li.question .n { background: #fff1e0; color: #a85a12; }
+.liste-chapitres li.question .n svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.liste-chapitres li.question.ici .n { background: #d9822b; color: #fff; }
 .liste-chapitres .d { color: var(--encre-douce); font-size: 13px; font-variant-numeric: tabular-nums; }
 
 .bandeau-apercu {

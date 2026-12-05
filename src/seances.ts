@@ -35,8 +35,10 @@
  *  est alors l'heure prévue du cours. complements : les heures où l'on a
  *  commencé à compléter cette séance passée (voir « Compléter une séance
  *  passée » plus bas), de la plus ancienne à la plus récente ; une version
- *  d'avant l'ignore. */
-export interface FicheSeance { debut: number; nom?: string; depuis?: number; ancienne?: true; rang?: number; aVenir?: true; complements?: number[] }
+ *  d'avant l'ignore. questions : les repères de question posés pendant le
+ *  cours (touche Q, voir « Les repères de question » plus bas) ; une
+ *  version d'avant l'ignore. */
+export interface FicheSeance { debut: number; nom?: string; depuis?: number; ancienne?: true; rang?: number; aVenir?: true; complements?: number[]; questions?: QuestionSeance[] }
 
 /** Une séance, avec ses pages (dans l'ordre du document) */
 export interface SeanceDuClasseur {
@@ -51,6 +53,8 @@ export interface SeanceDuClasseur {
   aVenir: boolean
   /** Les heures où l'on a commencé à la compléter (vide : jamais) */
   complements: number[]
+  /** Les repères de question, dans l'ordre du cours (vide : aucun) */
+  questions: QuestionSeance[]
   pages: string[]
 }
 
@@ -83,7 +87,7 @@ export function rangerLesPages(ordre: readonly string[], seances: Iterable<[stri
     id, debut: fiche.debut, depuis: typeof fiche.depuis === 'number' && Number.isFinite(fiche.depuis) ? fiche.depuis : fiche.debut,
     nom: typeof fiche.nom === 'string' && fiche.nom.trim() ? fiche.nom.trim() : null, ancienne: !!fiche.ancienne,
     rang: typeof fiche.rang === 'number' && Number.isFinite(fiche.rang) ? fiche.rang : null, aVenir: fiche.aVenir === true,
-    complements: complementsDe(fiche), pages: [] as string[],
+    complements: complementsDe(fiche), questions: questionsDe(fiche), pages: [] as string[],
   }))
   const parId = new Map(r.map(s => [s.id, s]))
   const attente: string[] = []
@@ -108,6 +112,52 @@ export function rangerLesPages(ordre: readonly string[], seances: Iterable<[stri
 export function complementsDe(f: FicheSeance): number[] {
   const c = Array.isArray(f.complements) ? f.complements.filter(t => typeof t === 'number' && Number.isFinite(t)) : []
   return c.sort((a, b) => a - b)
+}
+
+// ---------- Les repères de question ----------
+// Pendant le cours, juste avant de corriger une question, le professeur
+// appuie sur Q (ou le bouton « Question ») : la fiche de la séance note un
+// repère, hors du film et hors de l'annulation, comme un complément. Il
+// garde l'heure (t, l'horloge du film : le replay le place juste avant le
+// geste suivant), la page, et ce qu'on voyait à l'écran (vue, en
+// coordonnées de la page : le lecteur des élèves s'y cadre). Sans nom, il
+// s'appelle « Question 1 », « Question 2 »… dans l'ordre du cours ; Publier
+// le renomme, le supprime, en ajoute un oublié. libre : l'élève n'a pas à
+// chercher d'abord, le replay s'y arrête comme à la fin d'une page (par
+// défaut, il cherche d'abord : la correction attend qu'il la demande).
+
+/** Ce qu'on voyait à l'écran, en coordonnées de la page */
+export interface VueQuestion { x: number; y: number; l: number; h: number }
+
+/** Un repère de question */
+export interface QuestionSeance { t: number; page: string; nom?: string; libre?: true; vue?: VueQuestion }
+
+/** Un nom de question tient en 60 caractères */
+export const LONGUEUR_NOM_QUESTION = 60
+
+const fini = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+
+/** Les repères valables d'une fiche, dans l'ordre du cours (par heure) ;
+ *  vide sans repères. Un champ abîmé est laissé de côté, pas le repère. */
+export function questionsDe(f: FicheSeance): QuestionSeance[] {
+  if (!Array.isArray(f.questions)) return []
+  const r: QuestionSeance[] = []
+  for (const q of f.questions as unknown[]) {
+    if (!q || typeof q !== 'object') continue
+    const o = q as Partial<QuestionSeance>
+    if (!fini(o.t) || typeof o.page !== 'string' || !o.page) continue
+    const v = o.vue
+    const vue = v && fini(v.x) && fini(v.y) && fini(v.l) && fini(v.h) && v.l > 0 && v.h > 0 ? { x: v.x, y: v.y, l: v.l, h: v.h } : undefined
+    const nom = typeof o.nom === 'string' && o.nom.trim() ? o.nom.trim().slice(0, LONGUEUR_NOM_QUESTION) : undefined
+    r.push({ t: o.t, page: o.page, ...(nom ? { nom } : {}), ...(o.libre === true ? { libre: true as const } : {}), ...(vue ? { vue } : {}) })
+  }
+  return r.sort((a, b) => a.t - b.t)
+}
+
+/** Le nom d'un repère : le sien, sinon « Question n » (n : son rang dans
+ *  la séance, à partir de 1) */
+export function nomDeQuestion(q: QuestionSeance, rang: number): string {
+  return q.nom ?? `Question ${rang + 1}`
 }
 
 /** Les séances où l'on a écrit (une page au moins), telles que la fiche du

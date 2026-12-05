@@ -673,7 +673,7 @@ if (!SEULEMENT || SEULEMENT === 'histoire') {
   })
   verifier('Le tiroir : la page affichée (dernière séance, toute son histoire)', tiroir.sections[0] === 'Page 2' && tiroir.choix[0].startsWith('Sa dernière séance') && tiroir.choix[1].startsWith('Toute son histoire'), tiroir.choix.slice(0, 2).join(' | '))
   verifier('Les séances groupées par jour (Aujourd\'hui, Hier, jour daté), 12 puis « Plus anciennes »', tiroir.jours[0] === 'Aujourd\'hui' && tiroir.jours.includes('Hier') && tiroir.jours.some(j => /^[A-Z][a-zé]+ \d+ [a-zéû]+$/.test(j)) && tiroir.seances === 12 && tiroir.plus, `${tiroir.jours.join(', ')} ; ${tiroir.seances} séances`)
-  verifier('Les « Pages jetées »', tiroir.sections.includes('Pages jetées') && tiroir.choix.some(c => /^Page jetéedernière écriture le \d+ \w+ à \d{1,2}\sh\s\d{2} · \d+ gestes?$/.test(c)), tiroir.choix.filter(c => c.startsWith('Page jetée')).join(' | '))
+  verifier('Les « Pages jetées »', tiroir.sections.includes('Pages jetées') && tiroir.choix.some(c => /^Page jetéedernière écriture le \d+ [a-zéû]+ à \d{1,2}\sh\s\d{2} · \d+ gestes?$/.test(c)), tiroir.choix.filter(c => c.startsWith('Page jetée')).join(' | '))
   verifier('Le tiroir tient entre la pastille et la barre', tiroir.hauteur <= tiroir.barre && tiroir.haut >= tiroir.pastille, `${tiroir.pastille} ≤ ${tiroir.haut} … ${tiroir.hauteur} ≤ ${tiroir.barre}`)
   await page.screenshot({ path: `${DOSSIER}/06-que-revoir.png` })
   await page.getByRole('button', { name: 'Plus anciennes' }).click()

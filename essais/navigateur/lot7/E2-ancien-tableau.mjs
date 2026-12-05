@@ -159,7 +159,7 @@ try {
   lancer(p, L => window.__ouvrirAncien('Lundi', L), L)
   ok(await attendreFenetre(p, 'Reprendre cet ancien tableau ?'), 'A1) La fenêtre « Reprendre cet ancien tableau ? »')
   let f = await fenetre(p)
-  ok(/« Lundi » : séance du \w+ \d+(er)? \w+ \d{4}, 2 pages\./.test(f?.texte) && /avec ses traits, ses images, ses figures, ses textes et son film/.test(f?.texte), 'A2) Elle dit sa séance et ses pages', f)
+  ok(/« Lundi » : séance du [a-zéû]+ \d+(er)? [a-zéû]+ \d{4}, 2 pages\./.test(f?.texte) && /avec ses traits, ses images, ses figures, ses textes et son film/.test(f?.texte), 'A2) Elle dit sa séance et ses pages', f)
   // Le classeur du démarrage est ouvert et l'ancien tableau s'y range (avant sa séance du jour) : « Ajouter à » est le bouton principal, à droite
   ok(f?.boutons.length === 3 && f.boutons[0] === 'Annuler' && f.boutons[1] === 'Nouveau classeur' && /^Ajouter à « .+ »$/.test(f.boutons[2]) && f.principal.join() === f.boutons[2] && f.focus === f.boutons[2],
     'A3) Annuler, Nouveau classeur, puis « Ajouter à « … » », principal et au clavier', f)
