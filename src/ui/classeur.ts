@@ -182,9 +182,19 @@ export const methodesClasseur = {
     const el = this.bandeau
     if (el.hidden) return
     if (this.formeClasseur === 'large' || this.formeClasseur === 'etroit') {
-      const r = this.barreClasseur.getBoundingClientRect()
-      el.style.left = Math.round(r.left) + 'px'; el.style.right = ''; el.style.top = Math.round(r.bottom + 8) + 'px'
-      el.style.maxWidth = ''
+      const r = this.barreClasseur.getBoundingClientRect(), h = this.barreHaut.getBoundingClientRect()
+      const gauche = Math.round(r.left)
+      let haut = Math.round(r.bottom + 8), large = ''
+      // La barre du haut, plus haute que le bouton du classeur, descend à
+      // côté du bandeau : il s'arrête 8 px avant elle s'il garde 240 px,
+      // sinon il passe sous elle
+      if (h.width > 0 && h.bottom > haut && h.left < gauche + 360) {
+        const place = Math.floor(h.left - 8 - gauche)
+        if (place >= 240) large = `${place}px`
+        else haut = Math.round(h.bottom + 8)
+      }
+      el.style.left = gauche + 'px'; el.style.right = ''; el.style.top = haut + 'px'
+      el.style.maxWidth = large
     } else {
       const r = this.barreHaut.getBoundingClientRect(), o = this.barreOutils.getBoundingClientRect()
       const droite = Math.round(window.innerWidth - r.right), haut = Math.round(r.bottom + 8)
