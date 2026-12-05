@@ -6,12 +6,56 @@
 import type { App } from '../app'
 import { tableauCache } from '../navigateur'
 import { ordreDAffichage } from '../ordre'
-import { UNE_HEURE, deLaSeance } from '../seances'
+import { UNE_HEURE, deLaSeance, nomDeQuestion } from '../seances'
+import { demanderNomDeQuestion } from '../questions-vue'
 import type { SeanceDuClasseur } from '../seances'
 import { CM, FOND_NEUF, libre } from '../types'
 import type { Fond } from '../types'
 
 export const methodesPages = {
+  // ---------- Les repères de question (touche Q, voir seances.ts) ----------
+  /** Pose un repère de question sur la page qu'on regarde, maintenant : la
+   *  fiche de sa séance le note avec ce qu'on voit entre les barres. Un
+   *  bandeau le dit, avec « Renommer » et « Annuler ». Refusé en lecture,
+   *  sur une séance passée (sauf celle qu'on complète) ou une séance à
+   *  venir, et sans séance. Rend l'heure du repère (null : refusé). */
+  poserQuestion(this: App): number | null {
+    if (this.enLecture) return null
+    const s = this.seanceVue
+    if (!s) { this.ui.message('Pas de séance sur ce classeur : rien à repérer.'); return null }
+    if (this.enSeancePassee) { this.ui.message('Séance passée, en lecture : le repère de question se pose pendant le cours.'); return null }
+    if (s.aVenir && this.tableau.seanceEnPreparation === s.id) { this.ui.message('Séance à venir : le repère de question se pose pendant le cours.'); return null }
+    this.finirTexte()
+    const z = this.ui.zoneLibre(), a = this.cam.versMonde(z.x, z.y), b = this.cam.versMonde(z.x + z.l, z.y + z.h)
+    const r = (v: number) => Math.round(v)
+    const vue = z.l > 0 && z.h > 0 ? { x: r(a.x), y: r(a.y), l: Math.max(1, r(b.x - a.x)), h: Math.max(1, r(b.y - a.y)) } : undefined
+    // Jamais avant un repère déjà posé, même si l'horloge recule d'un rien
+    const avant = s.questions[s.questions.length - 1]?.t ?? -Infinity
+    const t = Math.max(this.tableau.horloge(), avant + 1)
+    if (!this.tableau.poserQuestion(s.id, { t, page: this.page, ...(vue ? { vue } : {}) })) return null
+    this.annoncerQuestion(s.id, t)
+    return t
+  },
+
+  /** Le bandeau d'un repère qu'on vient de poser : son nom, sa page,
+   *  « Renommer » (la petite fenêtre) et « Annuler » (le repère s'en va) */
+  annoncerQuestion(this: App, seance: string, t: number): void {
+    const l = this.tableau.seancesDuClasseur().find(x => x.id === seance)?.questions ?? []
+    const i = l.findIndex(q => q.t === t)
+    if (i < 0) return
+    const q = l[i], nom = nomDeQuestion(q, i)
+    const n = this.pages.indexOf(q.page) + 1
+    this.ui.message(`Repère posé : ${nom}${n > 0 ? ` · page ${n}` : ''}`, [
+      { libelle: 'Renommer', cle: `question-${t}`, faire: () => void (async () => {
+        const v = await demanderNomDeQuestion(this.ui.racine, q.nom, `Question ${i + 1}`)
+        if (v === null) return
+        this.tableau.changerQuestion(seance, t, { nom: v })
+        this.annoncerQuestion(seance, t)
+      })() },
+      { libelle: 'Annuler', faire: () => { this.tableau.changerQuestion(seance, t, null); this.ui.message('Repère retiré.') } },
+    ])
+  },
+
   // ---------- Pages ----------
   /** On arrive sur une page TOUJOURS à 100 % (le choix du professeur, après
    *  le lot 5), à l'endroit où l'on était dans cette page : chaque page garde

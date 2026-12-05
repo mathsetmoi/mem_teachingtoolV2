@@ -22,7 +22,8 @@
 import type { Etape, EtatDePage, EtatTableau, Tableau } from '../document'
 import type { Fond, Forme } from '../types'
 import { filiationDe } from '../heritage'
-import { titreComplement } from '../seances'
+import { nomDeQuestion, titreComplement } from '../seances'
+import type { QuestionSeance } from '../seances'
 import type { Chapitre, EtapeFilm, FilmEleve, Op, PageFilm } from './format'
 import { FORMAT, VERSION } from './format'
 import { lireTemps } from './main-levee'
@@ -387,6 +388,12 @@ export function exporterDetaille(tableau: Tableau, choix: Choix, options: Option
   const notees = new Set([...gardees].map(p => tableau.seanceNoteeDe(p)).filter((x): x is string => !!x))
   const complements = notees.size ? tableau.seancesDuClasseur().filter(x => notees.has(x.id)).flatMap(x => x.complements).sort((x, y) => x - y) : []
   const reperes: { k: number; t: number }[] = []
+  // Les repères de question des séances publiées (voir seances.ts), sur une
+  // page publiée : chacun ouvre un chapitre au geste qui le suit, avec son nom
+  const questions = notees.size ? tableau.seancesDuClasseur().filter(x => notees.has(x.id))
+    .flatMap(x => x.questions.map((q, r) => ({ ...q, nom: nomDeQuestion(q, r) })))
+    .filter(q => gardees.has(q.page)).sort((x, y) => x.t - y.t) : []
+  const reperesQ: { k: number; q: QuestionSeance & { nom: string } }[] = []
   let heureDuGeste = -Infinity
   for (let i = debut; i <= a; i++) {
     const etat = etatA(i)
@@ -445,6 +452,8 @@ export function exporterDetaille(tableau: Tableau, choix: Choix, options: Option
       if (etapes.length) pause = Math.min(pause, PAUSE_COMPLEMENT)
       reperes.push({ k: etapes.length, t: c })
     }
+    const q = questions.filter(x => x.t <= film[i].t && x.t > heureDuGeste).pop()
+    if (q) reperesQ.push({ k: etapes.length, q })
     heureDuGeste = film[i].t
     ordreTouche.forEach((p, k) => {
       const g: EtapeFilm = { dt: k ? 0 : pause, p, o: parPage.get(p)! }
@@ -495,7 +504,7 @@ export function exporterDetaille(tableau: Tableau, choix: Choix, options: Option
     format: FORMAT, v: VERSION, titre: choix.titre.trim() || 'Séance',
     date: film[debut <= a ? debut : de]?.t ?? Date.now(),
     ordre, pages, etapes,
-    chapitres: chapitresDesComplements(chapitresAuto(etapes, ordre, pages), reperes, etapes, ordre),
+    chapitres: chapitresDesQuestions(chapitresDesComplements(chapitresAuto(etapes, ordre, pages), reperes, etapes, ordre), reperesQ),
     images,
   }
   if (options.instruments !== false && tableau.piste.length && etapes.length) {
@@ -695,6 +704,22 @@ function chapitresDesComplements(chapitres: Chapitre[], reperes: { k: number; t:
     const deja = r.findIndex(x => x.i === i)
     if (deja >= 0) r[deja] = { i, titre }
     else r.push({ i, titre })
+  }
+  return r.sort((x, y) => x.i - y.i)
+}
+
+/** Les chapitres, avec un chapitre au premier geste qui suit chaque repère
+ *  de question (k : son rang parmi les gestes) ; il prend la place d'un
+ *  chapitre qui commençait au même geste (une page qu'on ouvre) */
+function chapitresDesQuestions(chapitres: Chapitre[], reperes: { k: number; q: QuestionSeance & { nom: string } }[]): Chapitre[] {
+  if (!reperes.length) return chapitres
+  const r = [...chapitres]
+  for (const { k, q } of reperes) {
+    const i = k === 0 ? 0 : k + 1
+    const c: Chapitre = { i, titre: q.nom, question: { cle: q.t, ...(q.libre ? {} : { cherche: true as const }), ...(q.vue ? { vue: q.vue } : {}) } }
+    const deja = r.findIndex(x => x.i === i)
+    if (deja >= 0) r[deja] = c
+    else r.push(c)
   }
   return r.sort((x, y) => x.i - y.i)
 }

@@ -68,8 +68,16 @@ export interface EtapeFilm { dt: number; p: string; o: Op[]; ms?: number[]; inst
 /** L'état d'une page au début du film ; nuit : en mode nuit (facultatif) */
 export interface PageFilm { id: string; fond: Fond; nuit?: true; origine: { x: number; y: number }; formes: Forme[] }
 
-/** Un chapitre commence à l'image i (0 : l'état de départ) */
-export interface Chapitre { i: number; titre: string }
+/** Un chapitre commence à l'image i (0 : l'état de départ). question
+ *  (facultatif) : il commence à un repère de question posé en classe (voir
+ *  seances.ts) ; un lecteur d'avant y voit un chapitre comme les autres. */
+export interface Chapitre { i: number; titre: string; question?: QuestionFilm }
+
+/** Un repère de question dans le film : cle, l'heure du repère (Publier y
+ *  retrouve le lien de la question) ; cherche : l'élève cherche avant la
+ *  correction (elle attend qu'il la demande) ; vue : ce que le professeur
+ *  voyait à l'écran, en coordonnées de la page (le lecteur s'y cadre) */
+export interface QuestionFilm { cle: number; cherche?: true; vue?: { x: number; y: number; l: number; h: number } }
 
 export interface FilmEleve {
   format: typeof FORMAT

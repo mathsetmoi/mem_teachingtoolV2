@@ -124,6 +124,7 @@ export const methodesMenus = {
       { titre: 'Programme de construction', icone: 'construction', mots: 'construire etape par etape', faire: () => this.basculerConstructeur() },
       { titre: 'Catalogue', icone: 'catalogue', mots: 'elements de cours tout prets', faire: () => this.basculerCatalogue() },
       { titre: 'Automatismes', icone: 'automatismes', mots: 'flash questions calcul mental', faire: () => this.flash.ouvrir() },
+      { titre: 'Repère de question', detail: 'Le replay des élèves s\'arrêtera ici : ils cherchent avant la correction', icone: 'question', touche: 'Q', mots: 'repere question replay eleves exercice correction chercher drapeau', faire: () => { app.poserQuestion() } },
       { titre: 'Revoir la construction', icone: 'revue', mots: 'revoir replay pas a pas', faire: () => this.ouvrirRevue(this.champRecherche.hidden ? this.boutonFichier : this.champRecherche) },
       { titre: 'Publier le replay', icone: 'publier', mots: 'publier eleves drive lien', faire: () => this.publication.ouvrir() },
       { titre: 'Bibliothèque des classeurs', icone: 'classeurs', mots: 'classeurs dossiers', faire: () => this.ouvrirBibliotheque() },
@@ -226,6 +227,9 @@ export const methodesMenus = {
     // (lot 27 : la barre y garde sa place pour le nom de la page) : il est ici
     if (!telephone && this.boutonCourbes && !this.boutonCourbes.getClientRects().length)
       this.entreeMenu(m, 'Courbe : tracer une fonction', () => this.basculerCourbes(), { action: 'courbe', touche: 'Y' })
+    // Le bouton « Question » non plus (même place) : il est ici
+    if (!telephone && this.boutonQuestion && !this.boutonQuestion.getClientRects().length)
+      this.entreeMenu(m, 'Repère de question', () => { this.app.poserQuestion() }, { action: 'question', touche: 'Q' })
     m.appendChild(Object.assign(document.createElement('hr'), { className: 'menu-filet' }))
     // Le menu réduit du lot 18 : trois états, selon le fichier du classeur.
     // (1) Le classeur a son fichier (la clé active : à jour, en pause, en
@@ -393,6 +397,7 @@ export const methodesMenus = {
     filetMenu(m)
     titreMenu(m, 'En classe')
     this.entreeMenu(m, 'Outils de classe…', () => this.ouvrirOutilsClasseDepuisPlus(), { action: 'outils-classe', aide: 'Rideau, laser, minuteur, tirage au sort' })
+    this.entreeMenu(m, 'Repère de question', () => { this.app.poserQuestion() }, { action: 'question', aide: 'Les élèves cherchent avant la correction', touche: 'Q' })
     this.entreeMenu(m, 'Revoir la construction', () => this.ouvrirRevue(plus), { action: 'revue', aide: 'Une page, une séance, pas à pas' })
     filetMenu(m)
     titreMenu(m, 'Élèves')

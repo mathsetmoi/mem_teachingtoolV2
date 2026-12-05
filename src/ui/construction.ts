@@ -404,6 +404,7 @@ export const methodesConstruction = {
       if (e.repeat) return
       this.ouvrirBibliotheque(this.formeClasseur === 'cache' ? this.boutonFichier : this.boutonClasseur)
     })
+    const question = this.boutonQuestion = bouton('question', 'Repère de question (Q) : le replay des élèves s\'arrêtera ici, ils cherchent avant la correction', () => { app.poserQuestion() }, 'seulement-large bouton-question')
     const revoir = bouton('revue', 'Revoir la construction : une page, une séance, pas à pas', () => this.ouvrirRevue(revoir), 'seulement-large')
     const publier = bouton('publier', 'Publier le replay pour les élèves', () => this.publication.ouvrir(), 'seulement-large')
     // Enregistrer le classeur dans un fichier, en ouvrir un, l'exporter en
@@ -451,7 +452,7 @@ export const methodesConstruction = {
     outilsClasse.dataset.famille = 'En classe'
     publier.dataset.famille = 'Élèves'
     haut.classList.add('en-familles')
-    haut.append(this.boutonAnnuler, this.boutonRetablir, this.filetHistorique, avant, this.rang, apres, nouvelle, filet(), boutonFond, filet(), importer, this.boutonInstruments, courbe, construire, catalogue, automatismes, filet(), outilsClasse, revoir, filet(), publier, fichier)
+    haut.append(this.boutonAnnuler, this.boutonRetablir, this.filetHistorique, avant, this.rang, apres, nouvelle, filet(), boutonFond, filet(), importer, this.boutonInstruments, courbe, construire, catalogue, automatismes, filet(), outilsClasse, question, revoir, filet(), publier, fichier)
     // Les noms sous les outils (lot 5) : ni ‹, ni ›, ni le compteur, ni le
     // bouton du classeur
     nommer(this.boutonAnnuler, 'Annuler'); nommer(this.boutonRetablir, 'Rétablir')
@@ -460,7 +461,7 @@ export const methodesConstruction = {
     this.racine.appendChild(this.rangSeance)
     nommer(boutonFond, 'Page')
     nommer(importer, 'Image'); nommer(this.boutonInstruments, 'Instruments'); nommer(courbe, 'Courbe'); nommer(construire, 'Construire'); nommer(catalogue, 'Catalogue')
-    nommer(automatismes, 'Automatismes'); nommer(outilsClasse, 'Classe'); nommer(revoir, 'Revoir'); nommer(publier, 'Publier'); nommer(fichier, 'Fichier')
+    nommer(automatismes, 'Automatismes'); nommer(outilsClasse, 'Classe'); nommer(question, 'Question'); nommer(revoir, 'Revoir'); nommer(publier, 'Publier'); nommer(fichier, 'Fichier')
 
     // ----- Le bouton du classeur, à gauche de la barre du haut -----
     // L'icône, le nom en gras (entier dans le titre), l'état en court ; un
