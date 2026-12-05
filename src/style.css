@@ -991,7 +991,7 @@ body:has(dialog[open]) .barre-actions { visibility: hidden; }
 .p-resume p:last-child { margin-top: 4px; }
 .dialogue-publier.resume .corps > .champ, .dialogue-publier.resume .p-pages, .dialogue-publier.resume .p-lieu,
 .dialogue-publier.resume .p-dossier, .dialogue-publier.resume .p-comptes, .dialogue-publier.resume .p-drive-retenu,
-.dialogue-publier.resume .p-nouveau-lien, .dialogue-publier.resume .p-fichier { display: none; }
+.dialogue-publier.resume .p-nouveau-lien, .dialogue-publier.resume .p-fichier, .dialogue-publier.resume .p-questions { display: none; }
 .dialogue-publier.resume .p-publier { flex: 1 1 100%; height: 52px; font-size: 17px; }
 /* Plus serré en résumé : la fenêtre tient sur un écran de 1366 × 657 sans défiler */
 .dialogue-publier.resume .corps { gap: 10px; }

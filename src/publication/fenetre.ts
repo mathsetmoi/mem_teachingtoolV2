@@ -157,6 +157,7 @@ export class Publication {
           <p class="p-resume-seance"></p>
           <p class="p-resume-lieu"></p>
           <p class="p-resume-titre" hidden></p>
+          <p class="p-resume-questions" hidden></p>
           <p><button type="button" class="secondaire petit p-modifier" title="Changer la séance, les pages, le titre, le dossier ou le Drive">Modifier…</button></p>
         </div>
         <label class="champ"><span>Séance</span><select class="p-seance"></select></label>
@@ -355,6 +356,11 @@ export class Publication {
     d.querySelector('.p-resume-lieu')!.textContent = t.lieu
     const pt = d.querySelector('.p-resume-titre') as HTMLElement
     pt.hidden = t.titre === null; pt.textContent = t.titre ?? ''
+    // Les questions de la séance : une ligne ici, leur liste en dépliant (« Modifier… »)
+    const pages = new Set(this.pagesChoisies())
+    const n = (this.questionsChoisies()?.questions ?? []).filter(q => pages.has(q.page)).length, pq = d.querySelector('.p-resume-questions') as HTMLElement
+    pq.hidden = !n
+    pq.textContent = n === 1 ? '1 question : le replay s\'arrête avant sa correction' : `${n} questions : le replay s'arrête avant chaque correction`
   }
 
   /** Dans un dossier de l'ordinateur, ou sur le Drive avec la connexion Google ? */
