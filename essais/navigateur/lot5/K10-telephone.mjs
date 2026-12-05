@@ -438,8 +438,9 @@ for (const [L, H, dpr] of APPAREILS) {
   // rangé par les mêmes familles ; « Effacer la page », en rouge, au bout de
   // « Cette page »)
   // (Adapté au lot 27 : « Courbe », tracer une fonction, après Instruments)
+  // (Adapté au lot 29 : « Repère de question » après « Outils de classe… »)
   const attendu = ['# Cette page', ...(L < 360 ? ['Nouvelle page'] : []), 'Fond…', 'Mode nuit', 'Aimanter au quadrillage', 'Le stylo redresse les figures', 'Effacer la page',
-    '# Insérer', 'Importer une image ou un PDF…', 'Instruments…', 'Courbe', 'Programme de construction', 'Catalogue', 'Automatismes', '# En classe', 'Outils de classe…', 'Revoir la construction',
+    '# Insérer', 'Importer une image ou un PDF…', 'Instruments…', 'Courbe', 'Programme de construction', 'Catalogue', 'Automatismes', '# En classe', 'Outils de classe…', 'Repère de question', 'Revoir la construction',
     '# Élèves', 'Publier le replay', '# Vue', '100 %', 'Tout voir']
   ok(mPlus && JSON.stringify(tete) === JSON.stringify(attendu) && entrees.includes('# Cet appareil') && entrees.indexOf('# Cet appareil') > entrees.indexOf('[classeur]'),
     `E1) ${T} : « Plus » : Page, Outils de cours, Vue, puis le classeur, puis Cet appareil`, { tete, entrees })
@@ -535,6 +536,9 @@ if (process.env.REFAIRE_REFERENCE) {
   for (const nom of process.env.REFAIRE_REFERENCE.split(';')) if (maintenant[nom]) reference[nom] = maintenant[nom]
   writeFileSync(S + '/lot5/K10-telephone/reference-barres.json', JSON.stringify(reference, null, 1) + '\n')
 }
+// (Adapté au lot 29 : le bouton « Question » dans la barre du haut au PC
+// à 1366 px, au TNI et sur l'iPad en portrait ; les quatre relevés refaits
+// avec REFAIRE_REFERENCE.)
 // (Adapté aux corrections « conformité » du lot 5, deux changements voulus,
 // qui ne touchent pas à la mise en page du téléphone : le titre du bouton ⋯
 // dit aussi « réglages de cet appareil » (le relevé n'en garde que les 40
