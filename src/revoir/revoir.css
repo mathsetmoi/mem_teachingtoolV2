@@ -122,8 +122,8 @@ button, input { font: inherit; color: inherit; }
 .carte .grand { min-height: 56px; font-size: 18px; }
 .carte .grand svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; }
 .carte label.fichier input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-/* L'arrêt avant une question : la carte en bas, l'énoncé reste visible au-dessus */
-.carte.question { top: auto; bottom: calc(112px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); text-align: left; padding: 18px 20px; gap: 10px; }
+/* L'arrêt avant une question : la carte en bas, au-dessus de la frise et de ses marques orange ; l'énoncé reste visible au-dessus */
+.carte.question { top: auto; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); text-align: left; padding: 18px 20px; gap: 10px; }
 .carte.question .surtitre { display: flex; align-items: center; gap: 6px; color: #a85a12; font-weight: 700; }
 .carte.question .surtitre svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .carte.question .details { color: var(--encre); }

@@ -970,7 +970,7 @@ body:has(dialog[open]) .barre-actions { visibility: hidden; }
 .dialogue-publier .p-frise-page:last-child { border-radius: 0 6px 6px 0; }
 .dialogue-publier .p-frise-barre:hover .p-frise-page { background: #d6e3f8; }
 .dialogue-publier .p-frise-drapeau { position: absolute; top: 0; width: 16px; height: 16px; margin-left: -3px; color: #b5651d; pointer-events: none; }
-.dialogue-publier .p-frise-drapeau svg { width: 16px; height: 16px; }
+.dialogue-publier .p-frise-drapeau svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .dialogue-publier .p-frise-clavier { justify-self: start; font-size: 12px; }
 .dialogue-publier .p-liste-questions { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dialogue-publier .p-question { border: 1px solid var(--filet); border-radius: 10px; padding: 8px 10px; display: grid; gap: 4px; }

@@ -137,7 +137,7 @@ sh "$E/lot5/cf/sondes-verif.sh" $A > $A/verif5_batterie.log 2>&1
 # catalogue (lot 22), de l'emploi du temps (lot 23), de l'outil Courbe
 # (lot 27) et de « Compléter la séance » (lot 28), depuis
 # essais/navigateur comme ceux de la partie 1
-for t in $(ls lot17/*.mjs lot19/*.mjs lot20/*.mjs lot21/*.mjs lot22/*.mjs lot23/*.mjs lot25/*.mjs lot26/*.mjs lot27/*.mjs lot28/*.mjs 2>/dev/null); do
+for t in $(ls lot17/*.mjs lot19/*.mjs lot20/*.mjs lot21/*.mjs lot22/*.mjs lot23/*.mjs lot25/*.mjs lot26/*.mjs lot27/*.mjs lot28/*.mjs lot29/*.mjs 2>/dev/null); do
   nom=$(echo $t | tr '/' '_')
   echo "=== $t" > $A/$nom.out
   timeout 900 node $t >> $A/$nom.out 2>&1
