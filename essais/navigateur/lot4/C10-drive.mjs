@@ -657,7 +657,7 @@ if (seul('D')) {
   await ecrire(p, 300, 320)
   await p.clock.fastForward(11 * MIN); await p.waitForTimeout(800)
   let e = await etat(p)
-  ok(e.drive.etat === 'conflit' && /^La copie du Drive a été mise à jour depuis un autre ordinateur \(le \w+ \d+ \w+ 2026 à \d+ h \d\d\) : elle n'est pas remplacée\.$/.test(e.drive.message ?? '')
+  ok(e.drive.etat === 'conflit' && /^La copie du Drive a été mise à jour depuis un autre ordinateur \(le [a-zéû]+ \d+ [a-zéû]+ 2026 à \d+ h \d\d\) : elle n'est pas remplacée\.$/.test(e.drive.message ?? '')
     && Buffer.compare(Buffer.from(s.octets), avant) === 0,
     `D1) un autre ordinateur, plus récent : « ${e.drive.message} » ; elle n'est pas remplacée`, e.drive)
   ok(e.bandeau?.raison === 'drive-conflit' && JSON.stringify(e.bandeau.boutons) === '["Récupérer la copie du Drive","Remplacer quand même"]' && e.point,
