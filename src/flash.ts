@@ -287,6 +287,8 @@ export function texteEnLatex(t: string): string {
 /** Une réponse en LaTeX : un texte (§…), ou déjà du LaTeX (entre
  *  accolades : « −3 » après une lettre garde le signe d'un nombre) */
 export const reponseEnLatex = (r: string) => r.startsWith('§') ? texteEnLatex(r.slice(1)) : `{${r}}`
+/** Combien de secondes la fenêtre des règles reste avant que le flash parte seul */
+export const DUREE_REGLES = 20
 /** Les règles montrées avant chaque flash (texte du professeur) */
 export const REGLES_FLASH = [
   'Donner uniquement la ou les réponses.',
@@ -519,9 +521,10 @@ export class Flash {
 
   /** Les règles des automatismes, dans une fenêtre par-dessus le tableau,
    *  à chaque « Lancer le flash » (choix du professeur, 12 décembre 2026).
-   *  La fenêtre n'est pas sur la page : le replay ne la montre pas. Le
-   *  flash ne part (et le chrono ne tourne) qu'avec « Commencer » ; Échap
-   *  ou « Annuler » ne lancent rien. « Nouveaux exemples » ne la remontre
+   *  La fenêtre n'est pas sur la page : le replay ne la montre pas. Elle
+   *  se ferme seule au bout de DUREE_REGLES secondes (compte à rebours
+   *  visible) et le flash part ; « Commencer » le lance plus tôt, Échap ou
+   *  « Annuler » ne lancent rien. « Nouveaux exemples » ne la remontre
    *  pas. */
   montrerRegles(commencer: () => void) {
     const d = document.createElement('dialog')
@@ -533,14 +536,23 @@ export class Flash {
       <div class="actions">
         <button type="button" class="secondaire annuler">Annuler</button>
         <button type="button" class="principal commencer">Commencer</button>
-      </div>`
-    let parti = false
-    const fermer = () => { if (d.open) d.close() }
+      </div>
+      <p class="rebours-regles" aria-live="polite"></p>`
+    let parti = false, reste = DUREE_REGLES
+    const rebours = d.querySelector<HTMLElement>('.rebours-regles')!
+    const afficher = () => { rebours.textContent = `Le flash commence dans ${reste} s.` }
+    afficher()
+    const minuterie = window.setInterval(() => {
+      reste--
+      if (reste > 0) { afficher(); return }
+      parti = true; fermer()
+    }, 1000)
+    const fermer = () => { clearInterval(minuterie); if (d.open) d.close() }
     d.querySelector('.annuler')!.addEventListener('click', fermer)
     d.querySelector('.commencer')!.addEventListener('click', () => { parti = true; fermer() })
     d.addEventListener('keydown', e => { if (toucheQuitteLaPage(e)) e.preventDefault() })
     // Le flash part une fois la fenêtre fermée : son clavier n'est pas gêné
-    d.addEventListener('close', () => { d.remove(); if (parti) commencer() })
+    d.addEventListener('close', () => { clearInterval(minuterie); d.remove(); if (parti) commencer() })
     document.getElementById('app')?.appendChild(d) ?? document.body.appendChild(d)
     d.showModal()
     d.querySelector<HTMLButtonElement>('.commencer')!.focus()

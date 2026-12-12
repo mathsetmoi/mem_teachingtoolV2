@@ -56,7 +56,7 @@
 //    seule, elle pose 5 questions de cours, corrigées en vert ;
 // Q. les règles (12 décembre 2026) : « Lancer le flash » ouvre une fenêtre
 //    des 5 règles par-dessus le tableau, rien n'est posé sur la page avant
-//    « Commencer » ;
+//    qu'elle se ferme seule (20 s) ou « Commencer » ;
 // F. aucune erreur.
 import { chromium } from '../commun/playwright.mjs'
 
@@ -110,9 +110,10 @@ await p.waitForSelector('dialog.dialogue-regles[open]')
 const regles = await p.evaluate(() => ({ n: document.querySelectorAll('.dialogue-regles li').length, texte: document.querySelector('.dialogue-regles').textContent, bandeau: !!document.querySelector('.etat-flash') }))
 ok(regles.n === 5 && /PAP/.test(regles.texte) && /justification/.test(regles.texte), 'Q) Lancer : la fenêtre des 5 règles s\'ouvre', regles)
 ok(!regles.bandeau && await nObjets() === 0, 'Q) Rien sur la page tant que la fenêtre est ouverte : le replay ne la montre pas', regles)
-await p.click('.dialogue-regles .commencer')
-await p.waitForTimeout(1500)
-ok(!(await p.isVisible('dialog.dialogue-regles')), 'Q) « Commencer » : la fenêtre se ferme et le flash part')
+ok(/commence dans 20 s/.test(regles.texte), 'Q) Un compte à rebours de 20 s', regles.texte)
+// Sans rien toucher : la fenêtre se ferme seule et le flash part
+await p.waitForTimeout(21500)
+ok(!(await p.isVisible('dialog.dialogue-regles')), 'Q) Au bout de 20 s, la fenêtre se ferme seule et le flash part')
 const e1 = await etat()
 ok(/Question 1 sur 5/.test(e1), 'B) Lancé : la question 1 sur 5', e1)
 ok(await nObjets() > 0, 'B) Des objets sont posés sur la page')
