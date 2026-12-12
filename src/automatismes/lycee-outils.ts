@@ -23,9 +23,11 @@ export function polynome(coefs: number[], v = 'x'): string {
 export const facteur = (a: number, b: number, v = 'x') => `(${polynome([a, b], v)})`
 /** Un intervalle : [a ; b], ]−∞ ; b[… (fa, fb : crochets fermés) */
 export const intervalle = (a: string, b: string, fa: boolean, fb: boolean) => `${fa ? '[' : ']'}${a}\\,;\\,${b}${fb ? ']' : '['}`
-/** Un ensemble de solutions : S = {−2 ; 3}, ou l'ensemble vide */
-export const ensemble = (vals: string[]) => vals.length ? `S = \\{${vals.join('\\,;\\,')}\\}` : 'S = \\varnothing'
-/** Les solutions sans « S = » : {−2 ; 3} (choix du professeur, 30 novembre 2026) */
-export const solutions = (vals: string[]) => vals.length ? `\\{${vals.join('\\,;\\,')}\\}` : '\\varnothing'
+/** Les solutions d'une équation, sans « S = » ni accolades : −2 ; 3
+ *  (choix du professeur, 30 novembre puis 12 décembre 2026) ; s'il n'y en
+ *  a aucune, on l'écrit en toutes lettres */
+export const solutions = (vals: string[]) => vals.length ? vals.join('\\,;\\,') : '\\text{aucune solution}'
+/** L'ancien nom, gardé : il écrit désormais la même chose */
+export const ensemble = solutions
 export const pct = (x: number) => `${nb(x)}\\,\\%`
 export const fracDec = (n: number, d: number) => irreductible(n, d)

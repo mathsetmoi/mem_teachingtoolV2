@@ -287,8 +287,9 @@ export function texteEnLatex(t: string): string {
 /** Une réponse en LaTeX : un texte (§…), ou déjà du LaTeX (entre
  *  accolades : « −3 » après une lettre garde le signe d'un nombre) */
 export const reponseEnLatex = (r: string) => r.startsWith('§') ? texteEnLatex(r.slice(1)) : `{${r}}`
-/** Le numéro d'une question dans sa case ; « Cours » à côté pour une question de cours */
-const numeroEnLatex = (it: QuestionFlash, k: number) => `\\textbf{${k}.}` + (it.forme === 'cours' ? '\\;\\;{\\small\\textsf{Cours}}' : '')
+/** Le numéro d'une question dans sa case (plus de mention « Cours » à côté
+ *  d'une question de cours : choix du professeur, 12 décembre 2026) */
+const numeroEnLatex = (_it: QuestionFlash, k: number) => `\\textbf{${k}.}`
 
 /** La taille d'un dessin SVG (sa viewBox) */
 function tailleSvg(svg: string): { l: number; h: number } {
@@ -779,7 +780,7 @@ export class Flash {
       b = this.bloc(f, f.questions[k], g.l, T, null, true)
       if (b.h <= g.h) break
     }
-    const titre = `\\text{Question ${k + 1}${f.questions[k].forme === 'cours' ? ' · Cours' : ''}}`
+    const titre = `\\text{Question ${k + 1}}`
     const groupe = uid()
     f.enGrand = [this.poserFormule(f.page, titre, g.x, g.y, 18, '#6b7686', groupe), ...this.poserBloc(f, b!, g.x, g.y + 34, groupe)]
   }
