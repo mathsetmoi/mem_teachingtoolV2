@@ -54,6 +54,9 @@
 // P. la trigonométrie de 1re (23 novembre 2026) : la 1re rangée comme la
 //    2nde, Analyse › Trigonométrie et ses trois compétences PERSO ; cochée
 //    seule, elle pose 5 questions de cours, corrigées en vert ;
+// Q. les règles (12 décembre 2026) : « Lancer le flash » ouvre une fenêtre
+//    des 5 règles par-dessus le tableau, rien n'est posé sur la page avant
+//    « Commencer » ;
 // F. aucune erreur.
 import { chromium } from '../commun/playwright.mjs'
 
@@ -70,6 +73,8 @@ p.on('pageerror', e => erreurs.push(e.message))
 p.on('console', m => { if (m.type() === 'error') erreurs.push(m.text()) })
 const nObjets = () => p.evaluate(() => window.__app.tableau.formesDe(window.__app.page)?.size ?? 0)
 const etat = () => p.evaluate(() => document.querySelector('.etat-flash')?.textContent ?? '')
+/** « Lancer le flash », puis « Commencer » dans la fenêtre des règles */
+const lancerFlash = async page => { await page.click('.dialogue-flash .lancer'); await page.click('.dialogue-regles .commencer') }
 /** Coche un domaine du collège : son thème se déplie d'abord s'il est fermé */
 const cocher = async (niveau, domaine) => {
   const c = `.case-domaine[value="${niveau}/${domaine}"]`
@@ -100,7 +105,14 @@ ok(await nObjets() === 0, 'A) Rien n\'est posé sur la page pendant le réglage'
 
 // ---------- B. Une question à la fois ----------
 await p.click('.dialogue-flash .lancer')
+// Q. Les règles (12 décembre 2026) : une fenêtre par-dessus le tableau, rien sur la page, le flash attend « Commencer »
+await p.waitForSelector('dialog.dialogue-regles[open]')
+const regles = await p.evaluate(() => ({ n: document.querySelectorAll('.dialogue-regles li').length, texte: document.querySelector('.dialogue-regles').textContent, bandeau: !!document.querySelector('.etat-flash') }))
+ok(regles.n === 5 && /PAP/.test(regles.texte) && /justification/.test(regles.texte), 'Q) Lancer : la fenêtre des 5 règles s\'ouvre', regles)
+ok(!regles.bandeau && await nObjets() === 0, 'Q) Rien sur la page tant que la fenêtre est ouverte : le replay ne la montre pas', regles)
+await p.click('.dialogue-regles .commencer')
 await p.waitForTimeout(1500)
+ok(!(await p.isVisible('dialog.dialogue-regles')), 'Q) « Commencer » : la fenêtre se ferme et le flash part')
 const e1 = await etat()
 ok(/Question 1 sur 5/.test(e1), 'B) Lancé : la question 1 sur 5', e1)
 ok(await nObjets() > 0, 'B) Des objets sont posés sur la page')
@@ -136,7 +148,7 @@ ok(await nObjets() === 0, 'C) … devant une page vide', await nObjets())
 
 // ---------- D. Toutes d'un coup ----------
 await p.click('input[value=toutes]')
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const page1 = await p.evaluate(() => window.__app.page)
 await p.evaluate(() => window.__app.nouvellePage()); await p.waitForTimeout(1200)
@@ -166,7 +178,7 @@ ok(quatre, 'G) Le niveau 4e n\'est plus grisé')
 await p.click('.niveau-flash[data-niveau="4e"]')
 for (const c of await p.$$('.themes-niveau[data-niveau="5e"] .case-domaine:checked')) await c.click()
 for (const t of ['Triangles', 'Parallélogrammes et translations', 'Représentation de l’espace', 'Repérage']) await cocher('4e', t)
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const pageG = await p.evaluate(() => window.__app.page)
 await p.keyboard.press('c'); await p.waitForTimeout(800)
@@ -209,7 +221,7 @@ await p.evaluate(() => {
   for (const d of ['Variations et courbes représentatives des fonctions', 'Variables aléatoires réelles', 'Probabilités conditionnelles et indépendance'])
     document.querySelector(`.themes-niveau[data-niveau="1re"] .case-domaine[value="1re/${d}"]`).click()
 })
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const pageH = await p.evaluate(() => window.__app.page)
 await p.keyboard.press('c'); await p.waitForTimeout(800)
@@ -242,7 +254,7 @@ ok(arbre1.themes.length === 4 && arbre1.perso && arbre1.cap === 2 && !arbre1.off
 // Les cinq lignes PERSO seules (la case du domaine cocherait aussi les CAP)
 await p.evaluate(() => { for (let k = 0; k < 5; k++) document.querySelector(`.case-competence[value="1re/Trigonométrie/${k}"]`).click() })
 ok(!(await p.evaluate(() => document.querySelector('.dialogue-flash .lancer').disabled)), 'P) La trigonométrie seule (que des questions de cours) : « Lancer » n\'est pas grisé')
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const flashP = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => ({ id: q.id, forme: q.forme, figure: !!q.q.figure })))
 ok(flashP.length === 5 && flashP.every(q => q.forme === 'cours' && /^cours-1re-Trigonométrie-\d$/.test(q.id)), 'P) Un flash des lignes PERSO de trigonométrie : 5 questions de cours', flashP)
@@ -263,7 +275,7 @@ if (process.env.CAPTURE_TRIGO_REGLAGE) {
   await p.screenshot({ path: process.env.CAPTURE_TRIGO_REGLAGE })
 }
 await p.evaluate(() => { for (const k of [0, 1]) document.querySelector(`.case-competence[value="1re/obj:Trigonométrie/${k}"]`).click() })
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const flashCap = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => q.id))
 ok(flashCap.length === 5 && flashCap.every(id => id.startsWith('1re-trigo-') || /^cours-1re-Trigonométrie-10\d/.test(id)), 'P) Un flash des capacités de trigonométrie : exercices et questions de cours des CAP seulement', flashCap)
@@ -285,7 +297,7 @@ if (process.env.CAPTURE_SUITES_REGLAGE) {
   await p.waitForTimeout(300)
   await p.screenshot({ path: process.env.CAPTURE_SUITES_REGLAGE })
 }
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const flashSuites = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => q.id))
 ok(flashSuites.length === 5 && flashSuites.every(id => /^1re-(suites-|taux-|appliquer-taux|calculer-taux)/.test(id) || /^cours-1re-Suites/.test(id)), 'P) Un flash des suites : leurs exercices et leurs questions de cours', flashSuites)
@@ -308,7 +320,7 @@ if (process.env.CAPTURE_SD_REGLAGE) {
   await p.waitForTimeout(300)
   await p.screenshot({ path: process.env.CAPTURE_SD_REGLAGE })
 }
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const flashSD = await p.evaluate(() => window.__app.ui.flash.flash.questions.map(q => ({ id: q.id, r: q.reponse })))
 ok(flashSD.length === 5 && flashSD.every(q => /^1re-(sd-|produit-nul|signe-|developper-reduire)/.test(q.id) || /^cours-1re-Équations/.test(q.id)) && flashSD.every(q => !/S\s*=/.test(q.r ?? '')), 'P) Un flash du second degré, sans « S = » dans les réponses', flashSD)
@@ -390,7 +402,7 @@ await p.evaluate(n => {
 }, N5)
 const reglageObj = await p.evaluate(n => document.querySelector(n + ' .bilan-texte').textContent, N5)
 ok(/^6 lignes cochées/.test(reglageObj), 'M) Les 6 objectifs d\'Opérations cochables sont cochés', reglageObj)
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1200)
 const pageM = await p.evaluate(() => window.__app.page)
 await p.keyboard.press('c'); await p.waitForTimeout(800)
@@ -399,7 +411,7 @@ ok(bleusM >= 3, 'M) Un flash sur les objectifs d\'Opérations : la phrase du pro
 await p.click('.bandeau-flash .fermer').catch(() => {})
 await p.click('button[title^="Automatismes"]')
 await p.waitForSelector('dialog.dialogue-flash[open]')
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1200)
 ok(await nObjets() > 0, 'I) Le flash se lance avec le thème entier')
 await p.click('.bandeau-flash .fermer').catch(() => {})
@@ -445,7 +457,7 @@ await p.evaluate(() => {
   for (const c of document.querySelectorAll('.themes-niveau[data-niveau="3e"] .case-domaine:checked')) c.click()
   for (const d of ['3e/Triangles', '3e/Statistiques']) document.querySelector(`.themes-niveau[data-niveau="3e"] .case-domaine[value="${d}"]`).click()
 })
-await p.click('.dialogue-flash .lancer')
+await lancerFlash(p)
 await p.waitForTimeout(1500)
 const pageK = await p.evaluate(() => window.__app.page)
 await p.keyboard.press('c'); await p.waitForTimeout(800)
@@ -478,7 +490,7 @@ await p.click('.bandeau-flash .fermer').catch(() => {})
   await cocherO('5e', 'Nombres relatifs'); await cocherO('5e', 'Nombres rationnels')
   await o.fill('.par-question', '10')
   await o.uncheck('.correction-fin')
-  await o.click('.dialogue-flash .lancer')
+  await lancerFlash(o)
   await o.waitForTimeout(3500)
   const avant = await o.evaluate(() => ({ enonces: [...window.__app.tableau.formesDe(window.__app.page).values()].map(f => f.latex).join('|'), q: window.__app.ui.flash?.flash?.questions?.[0]?.id }))
   const tAvant = await etatO()
@@ -506,7 +518,7 @@ await p.click('.bandeau-flash .fermer').catch(() => {})
   await o.waitForSelector('dialog.dialogue-flash[open]')
   ok(!(await o.evaluate(() => document.querySelector('.correction-fin').checked)), 'O) La case décochée est retenue')
   await o.click('input[name=affichage-flash][value=toutes]')
-  await o.click('.dialogue-flash .lancer')
+  await lancerFlash(o)
   await o.waitForTimeout(3500)
   const t1 = await etatO()
   await o.keyboard.press('r'); await o.waitForTimeout(300)
