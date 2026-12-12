@@ -406,9 +406,9 @@ export const methodesClasseur = {
 
   /** Ctrl+C : la copie part aussi en image, pour la coller hors de l'outil
    *  (voir copierAussiEnImage). Ces formes sont celles de la page affichée. */
-  copierAussiEnImage(this: UI, formes: Forme[], html: string, texte: string): Promise<boolean> {
+  copierAussiEnImage(this: UI, formes: Forme[], html: string): Promise<boolean> {
     if (!this.apercus) return Promise.resolve(false)
-    return copierAussiEnImage(this.apercus, this.pageAPeindre(this.app.page), formes, html, texte)
+    return copierAussiEnImage(this.apercus, this.pageAPeindre(this.app.page), formes, html)
   },
 
   /** La page entière en image (le menu de la page ; celui d'une vignette de

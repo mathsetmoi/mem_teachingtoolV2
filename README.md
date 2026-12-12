@@ -7797,8 +7797,11 @@ pixels voyagent avec elles). Collées dans un autre logiciel, des formules
 seules donnent leur LaTeX ; tout le reste (une image, de l'écriture, une
 figure, l'image du fond copiée par le menu de la page) part aussi en image
 PNG, cadrée sur ce qu'on a copié, sur le fond de la page : on la colle dans
-WhatsApp, un message ou un traitement de texte, et Ctrl+V dans l'outil colle
-toujours les objets eux-mêmes. Un navigateur qui ne sait pas copier d'image
+WhatsApp, ChatGPT, un message ou un traitement de texte, et Ctrl+V dans
+l'outil colle toujours les objets eux-mêmes. Cette copie ne porte aucun
+texte (sinon ChatGPT ou Word collaient « MEM teachingtool : 1 objet » au
+lieu de l'image) ; si elle n'atteint pas le système alors qu'il garde une
+copie plus ancienne de l'outil, Ctrl+V colle quand même la dernière. Un navigateur qui ne sait pas copier d'image
 garde la copie seule, sans message. Une image copiée ailleurs (une capture d'écran) se
 colle toujours comme une image importée. Ce qui vient du presse-papiers du
 système n'entre jamais dans la page telle quelle : seules les copies de MEM

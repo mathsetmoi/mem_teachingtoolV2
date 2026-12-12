@@ -177,15 +177,19 @@ export function copierEnImage(h: HoteImage, q: AImager): void {
  * un traitement de texte), qui ne savent rien faire de la copie marquée. Un
  * seul ClipboardItem porte les trois : l'image (une promesse, faite pendant
  * que la copie part : rien n'est attendu avant navigator.clipboard.write,
- * dans le geste), le text/html marqué (Ctrl+V dans l'outil retrouve les
- * objets tels quels, pas leur image) et le text/plain. Le presse-papiers a
+ * dans le geste) et le text/html marqué, sans rien à lire (Ctrl+V dans
+ * l'outil retrouve les objets tels quels, pas leur image). Ni text/plain ni
+ * texte visible dans le HTML : ChatGPT, Word ou WhatsApp sur l'ordinateur
+ * prennent le texte quand il y en a un, et collaient « MEM teachingtool :
+ * 1 objet » au lieu de l'image ; ils voient maintenant ce que donne « Copier
+ * l'image » d'un navigateur. Le presse-papiers a
  * déjà reçu le HTML et le texte par execCommand('copy') : si le navigateur
  * ne sait pas écrire une image, ou refuse, la copie reste celle-là, sans
  * message (elle se colle toujours dans l'outil). Des formules seules gardent
  * leur LaTeX en texte, sans image : on les colle dans un document.
  * Rend la promesse de l'écriture (vrai : l'image est partie), pour les essais.
  */
-export function copierAussiEnImage(ap: Apercus, page: PageAPeindre, formes: Forme[], html: string, texte: string): Promise<boolean> {
+export function copierAussiEnImage(ap: Apercus, page: PageAPeindre, formes: Forme[], html: string): Promise<boolean> {
   if (!formes.length || formes.every(f => f.type === 'formule') || !presseImage()) return Promise.resolve(false)
   try {
     const png = imagePng(ap, page, { fond: ap.fondImprime(), formes }).then(b => { if (!b) throw new Error('Pas d\'image'); return b })
@@ -193,7 +197,6 @@ export function copierAussiEnImage(ap: Apercus, page: PageAPeindre, formes: Form
     return navigator.clipboard.write([new ClipboardItem({
       'image/png': png,
       'text/html': new Blob([html], { type: 'text/html' }),
-      'text/plain': new Blob([texte], { type: 'text/plain' }),
     })]).then(() => true, () => false)
   } catch { return Promise.resolve(false) }
 }

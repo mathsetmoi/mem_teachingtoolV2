@@ -118,7 +118,7 @@ export interface Interface {
   oublierAction(cle?: string): void
   /** Ctrl+C : la copie part aussi en image PNG, pour la coller hors de
    *  l'outil (voir sorties/image.ts) ; facultatif (les essais s'en passent) */
-  copierAussiEnImage?(formes: Forme[], html: string, texte: string): Promise<boolean>
+  copierAussiEnImage?(formes: Forme[], html: string): Promise<boolean>
   /** Le menu du rôle du doigt (dessine, déplace, auto) */
   ouvrirReglageDoigt(): void
   /** Le menu de la Gomme (lot 5 : le trait entier, ou seulement là où elle
@@ -905,7 +905,7 @@ export class App {
     this.garderCopie(c)
     this.ecrireSysteme(c)
     // Et en image, pour la coller hors de l'outil (WhatsApp…)
-    this.copieEnImage = this.ui?.copierAussiEnImage?.(formes, versHtml(c), versTexte(c)) ?? null
+    this.copieEnImage = this.ui?.copierAussiEnImage?.(formes, versHtml(c, '')) ?? null
     const n = c.formes.length
     if (dire) this.ui.message(n === 1 ? '1 objet copié' : `${n} objets copiés`)
     return true

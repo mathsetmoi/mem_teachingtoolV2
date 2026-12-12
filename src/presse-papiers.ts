@@ -54,9 +54,10 @@ export const MAX_FORMES = 5000
  *  puis base64 : les accents d'une formule passent, et rien dans l'attribut
  *  ne peut fermer la balise). Ce qu'elle montre est le texte de la copie :
  *  un traitement de texte qui prend le HTML y colle le LaTeX des formules,
- *  comme celui qui prend le texte. */
-export function versHtml(c: Copie): string {
-  const texte = versTexte(c).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
+ *  comme celui qui prend le texte. montre : ce texte-là (vide : rien ne se
+ *  voit, pour la copie qui part en image, voir sorties/image.ts). */
+export function versHtml(c: Copie, montre = versTexte(c)): string {
+  const texte = montre.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>')
   return `<div ${MARQUE}='1' data-copie='${versBase64(JSON.stringify(c))}'>${texte}</div>`
 }
 
