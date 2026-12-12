@@ -694,10 +694,11 @@ describe('les automatismes de 2nde et de 1re (épreuve anticipée)', () => {
 
 describe('la lecture graphique des courbes de 2nde et de 1re', () => {
   const lire = (id: string) => AUTOMATISMES_1RE.find(a => a.id === id) ?? AUTOMATISMES_2NDE.find(a => a.id === id)!
-  it('les solutions lues sur une courbe sont des ensembles ou des intervalles', () => {
+  it('les solutions lues sur une courbe sont des valeurs ou des intervalles, sans « S = » ni accolades', () => {
     for (let k = 0; k < 200; k++) {
       const q = lire('1re-resoudre-graphique').generer()
-      expect(q.reponse).toMatch(/^S = /)
+      expect(q.reponse).not.toMatch(/S = |\\\{/)
+      expect(() => katex.renderToString(q.reponse, { throwOnError: true })).not.toThrow()
       expect(q.figure).toBeTruthy()
     }
   })
@@ -1008,5 +1009,30 @@ describe('remplacer une question pendant le flash (22 novembre 2026)', () => {
     expect(lireReglages(JSON.stringify({ themes: ['5e/Angles'] })).correctionALaFin).toBe(true)
     expect(lireReglages(JSON.stringify({ correctionALaFin: false })).correctionALaFin).toBe(false)
     expect(lireReglages(JSON.stringify({ correctionALaFin: 'non' })).correctionALaFin).toBe(true)
+  })
+})
+
+describe('les retouches du 12 décembre 2026', () => {
+  const TOUS = [...AUTOMATISMES_5E, ...AUTOMATISMES_4E, ...AUTOMATISMES_3E, ...AUTOMATISMES_2NDE, ...AUTOMATISMES_1RE, ...AUTOMATISMES_2NDE_AVANT]
+  const LECONS = [...COURS_5E, ...COURS_4E, ...COURS_3E, ...COURS_2NDE, ...COURS_1RE, ...COURS_2NDE_AVANT]
+
+  it('les solutions d’une équation s’écrivent sans « S = » ni accolades', () => {
+    for (const a of TOUS) for (let i = 0; i < 30; i++) {
+      const q = a.generer()
+      if (!/Résoudre/.test(q.enonce)) continue
+      expect(q.reponse, a.id).not.toMatch(/S\s*=|\\\{|\\\}/)
+    }
+    for (const c of LECONS) for (const f of c.facons) for (let i = 0; i < 10; i++) {
+      const [q, r] = f()
+      if (/Résoudre/.test(q)) expect(r, c.id).not.toMatch(/S\s*=|\\\{|\\\}/)
+    }
+  })
+
+  it('multiplier ou diviser par 10, 100, 1 000 : on parle de la virgule, pas des chiffres', () => {
+    for (const c of LECONS) for (const f of c.facons) for (let i = 0; i < 10; i++) {
+      const [q] = f()
+      expect(q, c.id).not.toMatch(/chiffre se décale/)
+    }
+    for (const a of TOUS) for (let i = 0; i < 10; i++) expect(a.generer().enonce, a.id).not.toMatch(/chiffre se décale/)
   })
 })

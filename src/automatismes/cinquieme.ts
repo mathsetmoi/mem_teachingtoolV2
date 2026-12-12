@@ -1508,10 +1508,10 @@ const COURS_5E_BRUT: QuestionCours[] = [
       }],
     ['Multiplier ou diviser par 10, 100, 1 000',
       () => {
-        const [k, n] = choix<[string, string]>([['10', 'un rang'], ['100', 'deux rangs'], ['1\\,000', 'trois rangs']])
+        const [k, n] = choix<[string, string]>([['10', 'd’un rang'], ['100', 'de deux rangs'], ['1\\,000', 'de trois rangs']])
         const x = nb(ent(11, 999) / 10)
-        return une([`Quand on calcule $${x} \\div ${k}$, de combien de rangs chaque chiffre se décale-t-il, et dans quel sens ?`, `de ${n} vers la droite`],
-          [`Quand on calcule $${x} \\times ${k}$, de combien de rangs chaque chiffre se décale-t-il, et dans quel sens ?`, `de ${n} vers la gauche`])
+        return une([`Quand on calcule $${x} \\div ${k}$, de combien de rangs la virgule se déplace-t-elle, et dans quel sens ?`, `${n} vers la gauche`],
+          [`Quand on calcule $${x} \\times ${k}$, de combien de rangs la virgule se déplace-t-elle, et dans quel sens ?`, `${n} vers la droite`])
       }],
     ['Les priorités opératoires',
       () => { const a = ent(2, 20), b = ent(2, 9), c = ent(2, 9); return [`Dans $${a} + ${b} \\times ${c}$, quel calcul fait-on en premier ?`, `$${b} \\times ${c}$ : la multiplication passe avant l'addition`] },

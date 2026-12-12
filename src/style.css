@@ -875,6 +875,13 @@ body:has(dialog[open]) .barre-actions { visibility: hidden; }
 
 /* ---------- Le flash d'automatismes (src/flash.ts) ---------- */
 .dialogue-flash { width: min(820px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; }
+/* Les règles avant chaque flash : en grand, lisibles du fond de la classe */
+.dialogue-regles { width: min(900px, calc(100vw - 24px)); max-height: calc(100vh - 32px); overflow: auto; padding: 28px 36px; }
+.dialogue-regles h2 { font-size: clamp(24px, 3.2vw, 36px); text-align: center; margin: 0 0 16px; }
+.dialogue-regles ol { font-size: clamp(18px, 2.3vw, 27px); line-height: 1.4; margin: 0 0 24px; padding-left: 1.6em; }
+.dialogue-regles li { margin: 8px 0; }
+.dialogue-regles .rebours-regles { margin: 12px 0 0; text-align: right; color: var(--encre-douce); font-size: 16px; }
+.dialogue-regles .actions button { font-size: 18px; padding: 10px 22px; }
 .dialogue-flash h2 { font-size: 22px; }
 .dialogue-flash .note-flash { margin: 0 0 12px; }
 .colonnes-flash { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }

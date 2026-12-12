@@ -287,8 +287,20 @@ export function texteEnLatex(t: string): string {
 /** Une réponse en LaTeX : un texte (§…), ou déjà du LaTeX (entre
  *  accolades : « −3 » après une lettre garde le signe d'un nombre) */
 export const reponseEnLatex = (r: string) => r.startsWith('§') ? texteEnLatex(r.slice(1)) : `{${r}}`
-/** Le numéro d'une question dans sa case ; « Cours » à côté pour une question de cours */
-const numeroEnLatex = (it: QuestionFlash, k: number) => `\\textbf{${k}.}` + (it.forme === 'cours' ? '\\;\\;{\\small\\textsf{Cours}}' : '')
+/** Combien de secondes la fenêtre des règles reste avant que le flash parte seul */
+export const DUREE_REGLES = 20
+/** Les règles montrées avant chaque flash (texte du professeur) */
+export const REGLES_FLASH = [
+  'Donner uniquement la ou les réponses.',
+  'Aucune justification n’est attendue.',
+  'Indiquer le numéro de la question et sa réponse.',
+  'PAP : ne pas répondre à la dernière question.',
+  'Toute perturbation pendant les automatismes ou pendant la séance de cours peut entraîner l’annulation des automatismes.',
+]
+
+/** Le numéro d'une question dans sa case (plus de mention « Cours » à côté
+ *  d'une question de cours : choix du professeur, 12 décembre 2026) */
+const numeroEnLatex = (_it: QuestionFlash, k: number) => `\\textbf{${k}.}`
 
 /** La taille d'un dessin SVG (sa viewBox) */
 function tailleSvg(svg: string): { l: number; h: number } {
@@ -493,7 +505,7 @@ export class Flash {
       }
       this.garder(r)
       fermer()
-      void this.lancer(r)
+      this.montrerRegles(() => void this.lancer(r))
     })
     // Alt + ← / → (⌘ sur Mac) quitteraient MEM en plein cours, Ctrl + G
     // ouvrirait la recherche du navigateur : le réglage n'a pas de champ de
@@ -505,6 +517,45 @@ export class Flash {
     d.showModal()
     maj()
     q<HTMLButtonElement>('.lancer').focus()
+  }
+
+  /** Les règles des automatismes, dans une fenêtre par-dessus le tableau,
+   *  à chaque « Lancer le flash » (choix du professeur, 12 décembre 2026).
+   *  La fenêtre n'est pas sur la page : le replay ne la montre pas. Elle
+   *  se ferme seule au bout de DUREE_REGLES secondes (compte à rebours
+   *  visible) et le flash part ; « Commencer » le lance plus tôt, Échap ou
+   *  « Annuler » ne lancent rien. « Nouveaux exemples » ne la remontre
+   *  pas. */
+  montrerRegles(commencer: () => void) {
+    const d = document.createElement('dialog')
+    d.className = 'dialogue dialogue-regles'
+    d.setAttribute('aria-labelledby', 'regles-titre')
+    d.innerHTML = `
+      <h2 id="regles-titre">Règles des automatismes</h2>
+      <ol>${REGLES_FLASH.map(r => `<li>${html(r)}</li>`).join('')}</ol>
+      <div class="actions">
+        <button type="button" class="secondaire annuler">Annuler</button>
+        <button type="button" class="principal commencer">Commencer</button>
+      </div>
+      <p class="rebours-regles" aria-live="polite"></p>`
+    let parti = false, reste = DUREE_REGLES
+    const rebours = d.querySelector<HTMLElement>('.rebours-regles')!
+    const afficher = () => { rebours.textContent = `Le flash commence dans ${reste} s.` }
+    afficher()
+    const minuterie = window.setInterval(() => {
+      reste--
+      if (reste > 0) { afficher(); return }
+      parti = true; fermer()
+    }, 1000)
+    const fermer = () => { clearInterval(minuterie); if (d.open) d.close() }
+    d.querySelector('.annuler')!.addEventListener('click', fermer)
+    d.querySelector('.commencer')!.addEventListener('click', () => { parti = true; fermer() })
+    d.addEventListener('keydown', e => { if (toucheQuitteLaPage(e)) e.preventDefault() })
+    // Le flash part une fois la fenêtre fermée : son clavier n'est pas gêné
+    d.addEventListener('close', () => { clearInterval(minuterie); d.remove(); if (parti) commencer() })
+    document.getElementById('app')?.appendChild(d) ?? document.body.appendChild(d)
+    d.showModal()
+    d.querySelector<HTMLButtonElement>('.commencer')!.focus()
   }
 
   // ---------- 2. Le flash ----------
@@ -779,7 +830,7 @@ export class Flash {
       b = this.bloc(f, f.questions[k], g.l, T, null, true)
       if (b.h <= g.h) break
     }
-    const titre = `\\text{Question ${k + 1}${f.questions[k].forme === 'cours' ? ' · Cours' : ''}}`
+    const titre = `\\text{Question ${k + 1}}`
     const groupe = uid()
     f.enGrand = [this.poserFormule(f.page, titre, g.x, g.y, 18, '#6b7686', groupe), ...this.poserBloc(f, b!, g.x, g.y + 34, groupe)]
   }

@@ -111,13 +111,13 @@ export function ensembleLu(p: Noeud[], vrai: (y: number) => boolean): string {
     el.push({ v: vrai(q.y), x: q.x, noeud: true })
     if (i < p.length - 1) el.push({ v: vrai((q.y + p[i + 1].y) / 2), x: q.x, noeud: false })
   })
-  const morceaux: string[] = []
+  const morceaux: string[] = [], points: string[] = []
   for (let i = 0; i < el.length;) {
     if (!el[i].v) { i++; continue }
     let j = i
     while (j + 1 < el.length && el[j + 1].v) j++
     const a = el[i], b = el[j]
-    if (i === j && a.noeud) morceaux.push(`\\{${nb(a.x)}\\}`)
+    if (i === j && a.noeud) { points.push(nb(a.x)); morceaux.push(nb(a.x)) }
     else {
       // Un morceau commence ouvert au nœud qui le précède, finit ouvert au nœud qui le suit
       const xa = a.noeud ? a.x : a.x, xb = b.noeud ? b.x : el[j + 1].x
@@ -125,7 +125,13 @@ export function ensembleLu(p: Noeud[], vrai: (y: number) => boolean): string {
     }
     i = j + 1
   }
-  return morceaux.length ? `S = ${morceaux.join(' \\cup ')}` : 'S = \\varnothing'
+  // Sans « S = » ni accolades (choix du professeur, 12 décembre 2026) :
+  // des valeurs seules se séparent par « ; », des intervalles par ∪, et un
+  // mélange des deux par « et »
+  if (!morceaux.length) return '\\text{aucune solution}'
+  if (points.length === morceaux.length) return morceaux.join('\\,;\\,')
+  if (!points.length) return morceaux.join(' \\cup ')
+  return morceaux.join('\\text{ et }')
 }
 /** Les intervalles où la courbe monte (ou descend) */
 export function sensDeVariation(p: Noeud[], monte: boolean): string[] {

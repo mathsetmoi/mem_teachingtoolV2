@@ -48,8 +48,8 @@ describe('le second degré de 1re', () => {
   it('les nouveaux exercices tombent juste', () => {
     const exo = (id: string) => AUTOMATISMES_1RE_SECOND_DEGRE.find(a => a.id === `1re-sd-${id}`)!
     for (let i = 0; i < 50; i++) {
-      // Un carré nul : une seule solution
-      expect(exo('carre-nul').generer().reponse).toMatch(/^\\\{[^;]+\\\}$/)
+      // Un carré nul : une seule solution, sans accolades (choix du professeur, 12 décembre 2026)
+      expect(exo('carre-nul').generer().reponse).toMatch(/^(?!.*(\\{|;)).+$/)
       // Développer (ax + b)² : trois termes, le carré de b à la fin
       const q = exo('developper-carre').generer()
       const [, a, b] = q.enonce.match(/\((\d*)x ([+-] \d+)\)/)!
