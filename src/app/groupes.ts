@@ -483,11 +483,15 @@ export const methodesGroupes = {
     if (tableauCache(this) || document.querySelector('dialog[open]')) return
     const d = e.clipboardData
     if (!d) return
+    const gardee = this.copieGardee()
+    // Une copie de l'outil plus ancienne que la dernière : la dernière n'a
+    // pas atteint le système (refusée), c'est elle qu'on vient de copier
     const marquee = lireHtml(d.getData('text/html'))
-    if (marquee) { e.preventDefault(); this.collerCopie(marquee); return }
+    if (marquee && !(gardee && gardee.t > marquee.t)) { e.preventDefault(); this.collerCopie(marquee); return }
+    if (marquee && gardee) { e.preventDefault(); this.collerCopie(gardee); return }
     const f = [...d.files].find(x => x.type.startsWith('image/') || estPdf(x))
     if (f) { e.preventDefault(); this.importerImage(f, { clavier: auClavier }); return }
-    const gardee = this.copieGardee(), texte = d.getData('text/plain')
+    const texte = d.getData('text/plain')
     // Le presse-papiers du système a refusé cette copie : il a encore autre
     // chose, mais c'est bien elle qu'on vient de copier
     if (gardee && (!texte || memeTexte(texte, versTexte(gardee)) || gardee.t === this.copieHorsSysteme)) { e.preventDefault(); this.collerCopie(gardee); return }

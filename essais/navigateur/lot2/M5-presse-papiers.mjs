@@ -80,7 +80,13 @@ const ecranDe = (page, x, y) => page.evaluate(([x, y]) => {
 }, [x, y])
 const LIRE_PP = async () => {
   const r = {}
-  for (const it of await navigator.clipboard.read()) for (const t of it.types) r[t] = await (await it.getType(t)).text()
+  // Ctrl+C écrit la copie, puis la même copie avec son image (voir
+  // sorties/image.ts) : on lit la dernière écriture
+  await window.__app.copieEnImage
+  for (const it of await navigator.clipboard.read()) for (const t of it.types) r[t] = t.startsWith('image/') ? 'image' : await (await it.getType(t)).text()
+  // Les formes de la copie marquée dans le HTML
+  const m = /data-copie=["']([^"']*)["']/.exec(r['text/html'] ?? '')
+  if (m) r.formes = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0)))).formes.map(f => f.type)
   return r
 }
 /** Pose une figure ou un trait, en un geste ; rend son identifiant */
@@ -191,8 +197,8 @@ async function sourisDehors(page) { await page.mouse.move(400, 10); await page.m
   t = await derniereTouche(page)
   verifier('Ctrl+C : « 1 objet copié », et la touche est empêchée', (await dernierMessage(page)) === '1 objet copié' && t.empeche, JSON.stringify({ m: await messages(page), t }))
   const pp = await page.evaluate(LIRE_PP)
-  verifier('Le presse-papiers du système a le texte « MEM teachingtool : 1 objet » et le HTML marqué',
-    pp['text/plain'] === 'MEM teachingtool : 1 objet' && /data-mem-teachingtool=["']1["']/.test(pp['text/html'] ?? '') && /data-copie=["'][A-Za-z0-9+/=]+["']/.test(pp['text/html'] ?? ''), JSON.stringify(pp).slice(0, 300))
+  verifier('Le presse-papiers du système a l\'image et le HTML marqué, sans texte (avant : « MEM teachingtool : 1 objet »)',
+    pp['image/png'] === 'image' && !('text/plain' in pp) && /data-mem-teachingtool=["']1["']/.test(pp['text/html'] ?? '') && /data-copie=["'][A-Za-z0-9+/=]+["']/.test(pp['text/html'] ?? ''), JSON.stringify(pp).slice(0, 300))
   const garde = await page.evaluate(() => { try { const c = JSON.parse(localStorage.getItem('mem-presse-papiers')); return { v: c.v, n: c.formes.length, page: c.page } } catch { return null } })
   verifier('La copie est gardée dans le navigateur sous la nouvelle clé « mem-presse-papiers »', garde?.v === 1 && garde.n === 1, JSON.stringify(garde))
 
@@ -238,7 +244,9 @@ async function sourisDehors(page) { await page.mouse.move(400, 10); await page.m
   await ctrl(cdp, 'c')
   verifier('Ctrl+A puis Ctrl+C : « 3 objets copiés »', (await dernierMessage(page)) === '3 objets copiés', JSON.stringify(await messages(page)))
   const pp3 = await page.evaluate(LIRE_PP)
-  verifier('… le texte du système dit « MEM teachingtool : 3 objets »', pp3['text/plain'] === 'MEM teachingtool : 3 objets', JSON.stringify(pp3['text/plain']))
+  // Depuis la copie en image (pour ChatGPT, WhatsApp) : une image et la
+  // copie marquée, sans texte (avant : « MEM teachingtool : 3 objets »)
+  verifier('… le système reçoit l\'image et les 3 objets marqués, sans texte', pp3['image/png'] === 'image' && pp3.formes?.length === 3 && !('text/plain' in pp3), JSON.stringify({ ...pp3, 'text/html': undefined }))
   let a0 = await etat(page)
   await ctrl(cdp, 'v'); await page.waitForTimeout(100)
   e = await etat(page)
@@ -267,7 +275,7 @@ async function sourisDehors(page) { await page.mouse.move(400, 10); await page.m
   e = await etat(page)
   verifier('Ctrl+X avec un sommet choisi : la figure entière part (pas seulement le sommet)', !e.ids.includes(T) && (await dernierMessage(page)) === '1 objet coupé', JSON.stringify({ e, m: await messages(page) }))
   const ppT = await page.evaluate(LIRE_PP)
-  verifier('… et c\'est elle qui est copiée', ppT['text/plain'] === 'MEM teachingtool : 1 objet')
+  verifier('… et c\'est elle qui est copiée', JSON.stringify(ppT.formes) === '["polygone"]', JSON.stringify(ppT.formes))
   await ctrl(cdp, 'z')
   verifier('… Ctrl+Z la rend entière', (await forme(page, T))?.pts.length === sommets)
 
@@ -333,10 +341,16 @@ async function sourisDehors(page) { await page.mouse.move(400, 10); await page.m
       const pt = (x, y) => [...g.getImageData(Math.round(x * bm.width), Math.round(y * bm.height), 1, 1).data]
       r.l = bm.width; r.gauche = pt(0.3, 0.5); r.droite = pt(0.7, 0.5)
     }
-    if (item.types.includes('text/html')) r.marquee = (await (await item.getType('text/html')).text()).includes('data-copie')
+    if (item.types.includes('text/html')) {
+      const h = await (await item.getType('text/html')).text()
+      r.marquee = h.includes('data-copie'); r.lu = h.replace(/<[^>]*>/g, '').trim()
+    }
     return r
   })
-  verifier('… et part aussi en image PNG (on la colle dans WhatsApp), à côté de la copie marquée', sys.partie === true && sys.types.includes('image/png') && sys.marquee && sys.types.includes('text/plain'), JSON.stringify(sys))
+  verifier('… et part aussi en image PNG (on la colle dans WhatsApp), à côté de la copie marquée', sys.partie === true && sys.types.includes('image/png') && sys.marquee, JSON.stringify(sys))
+  // Sans texte à côté : ChatGPT ou Word prenaient le texte (« MEM
+  // teachingtool : 2 objets ») au lieu de l'image
+  verifier('… sans aucun texte à côté de l\'image (ni text/plain, ni texte dans le HTML)', !sys.types.includes('text/plain') && sys.lu === '', JSON.stringify(sys))
   verifier('… l\'image montre l\'image copiée (rouge à gauche, bleu à droite)', sys.gauche?.[0] > 180 && sys.gauche[2] < 100 && sys.droite?.[2] > 150 && sys.droite[0] < 100, JSON.stringify(sys))
   a0 = await etat(page)
   await ctrl(cdp, 'v')
@@ -439,16 +453,38 @@ async function sourisDehors(page) { await page.mouse.move(400, 10); await page.m
   verifier('Un texte d\'ailleurs dans le presse-papiers : rien n\'est collé, et on le dit', (await etat(page)).n === a0.n && (await dernierMessage(page)) === 'Le presse-papiers ne contient ni objet ni image à coller.', JSON.stringify(await messages(page)))
 
   // ----- Le presse-papiers du système refuse la copie : Ctrl+V la colle quand même -----
-  await page.evaluate(() => { window.__exec = document.execCommand; document.execCommand = () => false })
+  // (la copie et son image : les deux écritures refusées)
+  await page.evaluate(() => {
+    window.__exec = document.execCommand; document.execCommand = () => false
+    window.__write = navigator.clipboard.write; navigator.clipboard.write = () => Promise.reject(new Error('refusé'))
+  })
   await page.evaluate(L => { const a = window.__app; a.selection.clear(); a.selection.add(L) }, L)
   await ctrl(cdp, 'c')
-  await page.evaluate(() => { document.execCommand = window.__exec })
+  await page.evaluate(async () => { await window.__app.copieEnImage; document.execCommand = window.__exec; navigator.clipboard.write = window.__write })
   const ppRefus = await page.evaluate(() => navigator.clipboard.readText())
   a0 = await etat(page)
   await ctrl(cdp, 'v'); await page.waitForTimeout(100)
   const colleRefus = (await formesSel(page))[0]
   verifier('Le système a refusé la copie (il garde un texte d\'ailleurs) : Ctrl+V colle quand même ce qu\'on vient de copier',
     ppRefus === 'du texte d\'ailleurs' && (await etat(page)).n === a0.n + 1 && colleRefus?.type === 'trait', JSON.stringify({ ppRefus, n: (await etat(page)).n - a0.n, t: colleRefus?.type }))
+  // ----- Refusée alors que le système garde une copie plus ancienne de
+  // l'outil : c'est la nouvelle qui se colle -----
+  await page.evaluate(() => { const a = window.__app; a.selection.clear(); a.selection.add(a.formes.find(f => f.type !== 'trait' && f.type !== 'formule').id) })
+  await ctrl(cdp, 'c')
+  await page.evaluate(() => window.__app.copieEnImage)
+  await page.evaluate(() => {
+    window.__exec = document.execCommand; document.execCommand = () => false
+    window.__write = navigator.clipboard.write; navigator.clipboard.write = () => Promise.reject(new Error('refusé'))
+  })
+  await page.evaluate(L => { const a = window.__app; a.selection.clear(); a.selection.add(L) }, L)
+  await ctrl(cdp, 'c')
+  await page.evaluate(async () => { await window.__app.copieEnImage; document.execCommand = window.__exec; navigator.clipboard.write = window.__write })
+  a0 = await etat(page)
+  await ctrl(cdp, 'v'); await page.waitForTimeout(100)
+  const colleVieux = (await formesSel(page))[0]
+  verifier('Refusée, avec une copie plus ancienne de l\'outil dans le système : Ctrl+V colle la nouvelle (le trait)', (await etat(page)).n === a0.n + 1 && colleVieux?.type === 'trait', JSON.stringify({ t: colleVieux?.type }))
+  await ctrl(cdp, 'z')
+
   // ----- Un navigateur qui ne donne pas l'événement paste hors d'un champ -----
   await page.evaluate(() => window.addEventListener('paste', e => { if (window.__sansPaste) e.stopImmediatePropagation() }, true))
   await page.evaluate(() => { window.__sansPaste = true })
