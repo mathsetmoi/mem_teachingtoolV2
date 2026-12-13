@@ -380,7 +380,7 @@ export const PROGRAMME_AUTOMATISMES: Record<string, ThemeProgramme[]> = {
       ] },
     ] },
     { nom: 'Analyse', domaines: [
-      { cle: 'Dérivation', competences: [
+      { cle: 'Dérivation', sousDomaine: 'Fonctions et représentations', competences: [
         'Tracer une droite donnée par son équation réduite ou par un point et son coefficient directeur.',
         'Lire graphiquement l’équation réduite d’une droite.',
         'Déterminer le coefficient directeur d’une droite à partir des coordonnées de deux de ses points.',

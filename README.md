@@ -6784,10 +6784,21 @@ la trigonométrie et de fusionner.
   a(x − x₁)(x − x₂), développer, factoriser, (a + b)(c + d), ka + kb dans
   les deux sens). La question « quel est son signe pour x > r ? » est
   retirée (une chance sur deux).
+- **Dérivation (revue du 30 novembre 2026)** : les trois lignes OFFI sur
+  les droites sont rangées sous le sous-domaine « Fonctions et
+  représentations ». Le tracé d'une droite montre, à la correction, la
+  droite et ses points (`F.droiteRepere` accepte des points marqués).
+  Nouveaux exercices (`src/automatismes/premiere-derivation.ts`) : où la
+  droite coupe l'axe des ordonnées, l'équation à partir de (0 ; b) et du
+  coefficient directeur, lire seulement le coefficient directeur ou
+  l'ordonnée à l'origine, lire x = c (`F.droiteVerticale`), le
+  coefficient directeur par l'origine, retrouver une ordonnée. Les
+  questions de cours, en phrases à compléter, s'écrivent avec y = ax + b
+  (choix du professeur) ; les trois anciennes y sont reprises.
 - Les autres domaines sont encore « à remplir » : la revue des lignes OFFI
   et les capacités, thème par thème, viennent ensuite.
 - Essais : `tests/automatismes.test.ts` (l'arbre de 1re, la conversion des
-  réglages), `tests/trigonometrie-1re.test.ts` (les CAP), `tests/premiere-suites.test.ts`, `tests/premiere-second-degre.test.ts` ;
+  réglages), `tests/trigonometrie-1re.test.ts` (les CAP), `tests/premiere-suites.test.ts`, `tests/premiere-second-degre.test.ts`, `tests/premiere-derivation.test.ts` ;
   `lot10/E1-flash.mjs` (parties H et P adaptées).
 
 ## La barre du haut en familles (lot 24)

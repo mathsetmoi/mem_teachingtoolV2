@@ -520,7 +520,7 @@ describe('les automatismes de 2nde et de 1re (épreuve anticipée)', () => {
     const r = lireReglages(JSON.stringify({ niveaux: ['1re'], themes: ['1re/Fonctions et représentations', '1re/Probabilités', '1re/Trigonométrie'], competences: ['1re/Fonctions et représentations/0', '1re/Fonctions et représentations/4', '1re/Trigonométrie/2'] }))
     expect(r.themes.sort()).toEqual(['1re/Dérivation', '1re/Probabilités conditionnelles et indépendance', '1re/Trigonométrie', '1re/Variations et courbes représentatives des fonctions'])
     expect(r.competences.sort()).toEqual(['1re/Dérivation/2', '1re/Trigonométrie/2', '1re/Variations et courbes représentatives des fonctions/0'])
-    expect(automatismesChoisis(r).map(a => a.id).sort()).toEqual(['1re-arbre', '1re-coefficient-directeur', '1re-distinguer', '1re-resoudre-graphique', '1re-tableau-croise'])
+    expect(automatismesChoisis(r).map(a => a.id).sort()).toEqual(['1re-arbre', '1re-coefficient-directeur', '1re-der-ordonnee-manquante', '1re-der-origine', '1re-distinguer', '1re-resoudre-graphique', '1re-tableau-croise'])
   })
 
   it('en 2nde, un seul arbre comme en 3e : les quatre thèmes du programme, chaque domaine avec ses lignes OFFI puis ses lignes CAP', () => {
