@@ -7016,8 +7016,8 @@ point et la tangente).
   bibliothèque : la version hors ligne trace aussi), sa formule en LaTeX, les
   curseurs ; la recette ; le dessin du repère (lignes, points, étiquettes,
   comme les dessins de la trigonométrie) ; les morceaux de courbe coupés aux
-  bords et aux asymptotes ; la dérivée approchée (pas de tangente en un
-  coin) ; « Ajuster aux courbes ».
+  bords et aux asymptotes ; la tangente (exacte depuis le lot 30, voir
+  plus bas) ; « Ajuster aux courbes ».
 - `src/courbes/panneau.ts` : le panneau, la pose, la modification. Le repère
   posé est fait d'objets ordinaires groupés (le quadrillage et les
   graduations en un seul trait chacun, pour peu d'objets). L'axe des
@@ -7027,6 +7027,49 @@ point et la tangente).
   (`presse-papiers.ts`).
 - Essais : `tests/courbes.test.ts`, `essais/navigateur/lot27/C1-courbes.mjs`
   (dans `tout.sh`, partie 2).
+
+## Des courbes justes (lot 30)
+
+L'outil « Courbe » (lot 27) dit désormais toujours vrai : ce qui est écrit,
+calculé et dessiné concorde.
+
+- **Les formules.** π, α, β… restent séparés de x : sin(2πx), πx, αx + β
+  s'écrivent bien (ils sortaient en rouge). Deux nombres côte à côte
+  prennent un signe × (2(3)x n'est pas « 23x »), un nombre devant une
+  fraction aussi. Un nombre s'écrit tel qu'il a été tapé, sans arrondi
+  (0,0000001x s'écrit 10⁻⁷x, plus « 0x »).
+- **La tangente** se lit sur l'écriture, par les règles de dérivation : la
+  pente de x/3 est 1/3, pas 0,33. L'équation est exacte quand elle l'est
+  (y = ⅓x, y = x − 0,25) ; sinon elle s'écrit avec ≈ (√x en 2 :
+  y ≈ 0,35x + 0,71). Une tangente verticale est tracée, avec son équation
+  x = 0 (la racine cubique en 0 ; √x en 0, où la courbe commence). Un
+  angle, même très ouvert (0,001|x| en 0), n'a pas de tangente : le panneau
+  le dit sous la case « Tangente en M ». L'équation se place au-dessus du
+  repère, loin de la flèche de l'axe des ordonnées.
+- **Les asymptotes.** Deux branches ne sont jamais reliées, même quand
+  l'asymptote tombe entre deux points calculés (1/(10x − 1) en 0,1) ; chaque
+  branche va jusqu'au bord du repère. Une droite raide (y = 100x − 101)
+  reste d'un seul trait. Là où la courbe tourne vite, des points s'ajoutent.
+- **Le panneau.** Son pied (« Poser le repère ») reste en vue quand il
+  défile.
+- Les repères déjà posés gardent leur dessin : seul un repère qu'on modifie
+  est recalculé. Aucun format ne change.
+
+### Comment c'est fait
+
+- `src/courbes/calcul.ts` : `pentes` calcule, nœud par nœud de l'écriture,
+  la valeur et les nombres dérivés à gauche et à droite (somme, produit,
+  quotient, composée ; |u| et u^c là où u s'annule) ; là où les règles ne
+  concluent pas, `penteCalculee` cherche la pente de ce côté à plusieurs
+  pas, et la dit approchée. `tangenteDe` en tire une droite, une verticale
+  ou rien ; `nombreEquation` écrit un nombre exactement (trois décimales au
+  plus, ou une fraction de dénominateur au plus 12) ou arrondi.
+  `morceaux` cherche un saut entre deux points par dichotomie (`saut`), va
+  jusqu'au bord près d'une asymptote (`versAsymptote`), et ajoute des
+  points où la corde s'écarte de la courbe (`affiner`).
+- Essais : `tests/courbes.test.ts` (les 11 contrôles de l'analyse externe
+  du 15 décembre et les nôtres) ; `essais/navigateur/lot27/C1-courbes.mjs`
+  amène le curseur au milieu du panneau, son pied restant en vue.
 
 ## Les repères de question dans le replay (lot 29)
 

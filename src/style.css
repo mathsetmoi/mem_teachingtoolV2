@@ -859,6 +859,11 @@ body:has(dialog[open]) .barre-actions { visibility: hidden; }
 .panneau-courbes .fenetre-courbes label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 .panneau-courbes .options-courbes .coche { align-items: flex-start; }
 .panneau-courbes .options-courbes .coche input { margin-top: 3px; }
+/* Le pied (« Poser le repère ») reste en vue quand le panneau défile
+   (lot 30) : collé au bas du panneau, sur son fond */
+.panneau-courbes { scroll-padding-bottom: 120px; }
+.panneau-courbes .pied-courbes { position: sticky; bottom: -14px; z-index: 1; margin-bottom: -14px; padding-bottom: 14px; background: var(--papier); }
+.panneau-courbes .etat-tangente:empty { display: none; }
 /* Le programme du collège (catalogue-college.ts) */
 .panneau-catalogue .domaine-prog .demos { gap: 4px; }
 .panneau-catalogue .tete-domaine { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 2px; }

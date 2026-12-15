@@ -32,7 +32,7 @@ import { texteEnLatex } from '../trigonometrie'
 import type { LigneAxe, Modele, RecetteCourbes } from './calcul'
 import {
   ajusterFenetre, coinDepuisAxe, COULEURS_COURBES, dessinCourbes, lettresDe, lire, lireRecette, MAX_COURBES, MODELES,
-  NOMS_FONCTIONS, nombreFr, recetteParDefaut,
+  NOMS_FONCTIONS, nombreFr, noteTangente, recetteParDefaut,
 } from './calcul'
 
 const html = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
@@ -172,6 +172,7 @@ export class Courbes {
         <label class="coche"><input type="checkbox" data-option="point"> Point M sur la courbe, avec ses pointillés vers les axes</label>
         <div class="curseur-courbes point-x"><b>x</b><input type="range" class="x0" aria-label="Abscisse du point M"><input type="number" step="any" class="x0-valeur" aria-label="Abscisse du point M"></div>
         <label class="coche"><input type="checkbox" data-option="tangente"> Tangente en M, avec son équation</label>
+        <p class="note etat-tangente" role="status"></p>
         <label class="coche"><input type="checkbox" data-option="noms"> Nommer les courbes (C<sub>f</sub>, C<sub>g</sub>…)</label>
         <label class="coche"><input type="checkbox" data-option="grille"> Quadrillage</label>
       </section>
@@ -217,7 +218,14 @@ export class Courbes {
     this.majCurseurs()
     this.majFenetre()
     this.majPointX()
+    this.majTangente()
     this.afficherEtat()
+  }
+
+  /** Sous « Tangente en M » : pourquoi aucune tangente n'est tracée */
+  private majTangente() {
+    const e = this.panneau.querySelector('.etat-tangente')
+    if (e) e.textContent = this.r.tangente ? noteTangente(this.r) : ''
   }
 
   /** Les courbes : f(x) = …, sa formule bien écrite dessous */
@@ -408,6 +416,7 @@ export class Courbes {
    *  nouveau tout de suite (immediat), ou après un instant sans changement. */
   private changer(immediat: boolean, attente = ATTENTE_FRAPPE) {
     this.garder()
+    this.majTangente()
     const a = this.actif
     if (!a) return
     if (a.page !== this.app.page) { this.actif = null; this.afficherEtat(); return }
