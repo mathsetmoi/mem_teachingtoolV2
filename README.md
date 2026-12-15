@@ -7080,13 +7080,50 @@ automatique, et « Cherche d'abord » sur le téléphone).
   `question` (`{ cle, cherche?, vue? }`, `src/revoir/format.ts`). Un lecteur
   d'avant y voit un chapitre ordinaire.
 - `src/revoir/main.ts` : l'arrêt avant la question (`arreterAvantQuestion`,
-  `carteQuestion`, `cadrerSurQuestion`), le lien `&c=N`, la frise et la
-  liste.
+  `carteQuestion`, `cadrerSurQuestion`), le lien `&c=N` (`&q=` depuis le
+  lot 31), la frise et la liste.
 - `src/publication/fenetre.ts` (le bloc et la frise),
   `src/publication/fiche-absent.ts` (le message et les petits QR).
 - Essais : `tests/reperes-question.test.ts`, `tests/petits-outils.test.ts`,
   `essais/navigateur/lot29/Q1-reperes-question.mjs` (dans `tout.sh`,
   partie 2).
+
+## Un replay qui ne montre pas la correction (lot 31)
+
+Suite des repères de question (lot 29) : un élève ne doit voir une
+correction « Cherche d'abord » que s'il la demande.
+
+- **L'ouverture du replay.** Une séance qui a au moins une question
+  « Cherche d'abord » s'ouvre sur le tableau tel qu'il était juste avant la
+  première, plus sur la fin (la fin montrait la correction). La carte
+  d'accueil garde « Rejouer la séance » ; son second bouton devient « Voir
+  toute la séance, corrections comprises » (la fin, seulement si on la
+  demande). Une séance sans question s'ouvre comme avant, sur la fin.
+- **Le lien d'une question.** Il porte `&q=` (la clé du repère, qui ne change
+  pas si l'on ajoute une question avant) et `&c=` (son rang, pour un lecteur
+  d'avant), toujours, même pour une question posée avant tout geste : son
+  lien perdait `&c` et ouvrait la fin. Les anciens liens `&c=` marchent
+  toujours. Une clé inconnue ouvre l'accueil, sans la fin.
+- **Le résumé (cahier de textes, « Bonjour ! »).** Une page sans nom qui a
+  une question « Cherche d'abord » est dite par le nom de ses questions, et
+  plus par son premier texte tapé (qui pouvait être la réponse).
+- **La fiche de l'élève absent, « énoncés seuls ».** Une case de Publier,
+  sous les questions, décochée au départ : les pages du PDF n'ont plus ce qui
+  a été écrit pendant la correction d'une question « Cherche d'abord »,
+  c'est-à-dire entre son repère et l'arrêt suivant du replay (la question
+  suivante, ou un changement de page). Les images (page de PDF, capture,
+  calculatrice) restent. Limite : un énoncé écrit à la main ou tapé APRÈS
+  une correction, sur la même page et avant le repère suivant, part avec
+  elle. Le message pour l'ENT et la page de garde le disent.
+
+Comment c'est fait : `src/revoir/main.ts` (`chapitreDuLien`, `carteAffiche`),
+`src/publication/fenetre.ts` (`lienDeQuestion`, la case `.p-q-enonces`),
+`src/publication/enonces.ts` (`formesDesCorrections`, `sansLesCorrections`),
+`src/resume/collecte.ts` et `src/resume/fiche.ts` (champ facultatif
+`questions` d'une page résumée). Rien ne change dans les fichiers `.memc`
+ni `.mem`. Essais : `tests/reperes-question.test.ts`,
+`essais/navigateur/lot31/R1-replay-sans-fuite.mjs` (dans `tout.sh`,
+partie 2).
 
 ## Ce que fait la v0.1
 

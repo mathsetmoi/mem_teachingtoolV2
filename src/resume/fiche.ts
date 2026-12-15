@@ -54,6 +54,11 @@ export interface PageResumee {
   calculatrice: boolean
   /** Reprise d'une autre séance : « de lundi » */
   reprise: string | null
+  /** Les noms des questions « Cherche d'abord » posées sur la page (ses
+   *  repères, voir seances.ts), dans l'ordre du cours ; facultatif. Le
+   *  résumé les nomme à la place du premier texte tapé, qui peut être la
+   *  réponse */
+  questions?: string[]
 }
 
 /** Ce qu'on sait d'une séance pour la résumer */
@@ -125,8 +130,11 @@ export function nomPropose(p: Pick<PageResumee, 'id' | 'textes'>, activites: rea
   return p.textes.length ? court(p.textes[0]) : null
 }
 
-/** Ce qui dit une page dans le résumé : son nom, sinon le nom proposé */
-const libelleDeLaPage = (p: PageResumee, activites: readonly Activite[]) => p.nom ?? nomPropose(p, activites)
+/** Ce qui dit une page dans le résumé : son nom, sinon ses questions
+ *  « Cherche d'abord » (jamais le premier texte, qui peut être la réponse),
+ *  sinon le nom proposé */
+const libelleDeLaPage = (p: PageResumee, activites: readonly Activite[]) =>
+  p.nom ?? (p.questions?.length ? court(p.questions.join(', ')) : nomPropose(p, activites))
 
 // ---------- Ce qui a été fait ----------
 /** Ce qui a été fait, dans l'ordre de la séance, sans doublon : ce qui a été
@@ -141,9 +149,12 @@ export function faitEnClasse(f: FicheDeSeance): string[] {
   }
   for (const p of f.pages) {
     for (const a of f.activites) if (a.page === p.id) ajouter(a.titre)
-    // Le nom de la page, sinon son premier texte tapé (l'énoncé d'un exercice
-    // posé sous la page d'un PDF)
-    ajouter(p.nom ?? (p.textes.length ? court(p.textes[0]) : null))
+    // Le nom de la page, sinon ses questions « Cherche d'abord » (le premier
+    // texte pourrait être leur réponse), sinon son premier texte tapé
+    // (l'énoncé d'un exercice posé sous la page d'un PDF)
+    if (p.nom) ajouter(p.nom)
+    else if (p.questions?.length) for (const q of p.questions) ajouter(q)
+    else ajouter(p.textes.length ? court(p.textes[0]) : null)
   }
   return r
 }

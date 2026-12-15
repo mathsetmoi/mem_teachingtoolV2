@@ -8,6 +8,9 @@ import type { Trait } from '../src/types'
 import { nomDeQuestion, questionsDe } from '../src/seances'
 import { exporter, pagesAPublier, seancesDuTableau } from '../src/revoir/exporter'
 import { Bobine } from '../src/revoir/bobine'
+import { formesDesCorrections, sansLesCorrections } from '../src/publication/enonces'
+import { ficheDeLaSeance } from '../src/resume/collecte'
+import { faitEnClasse } from '../src/resume/fiche'
 
 const LUNDI = new Date('2026-12-07T10:00:00').getTime()
 let horloge = LUNDI
@@ -114,5 +117,48 @@ describe('les repères de question dans le replay', () => {
     const f = filmDe(t, s)
     expect(f.chapitres).toEqual([{ i: 0, titre: 'Page 1' }, { i: 5, titre: 'Page 2' }])
     expect(f.chapitres.every(c => !('question' in c))).toBe(true)
+  })
+})
+
+// Lot 31 : un replay qui ne montre pas la correction
+describe('la fiche de l\'élève absent, énoncés seuls', () => {
+  it('retire ce qui a été écrit pendant la correction d\'une question « Cherche d\'abord »', async () => {
+    const { t, s, p1, p2 } = await seanceAvecDeuxQuestions()
+    const corr = formesDesCorrections(new Bobine(filmDe(t, s)))
+    expect([...corr].sort()).toEqual(['CORR1', 'CORR2', 'CORR3'])
+    expect(sansLesCorrections(t.formesDe(p1)!.values(), corr).map(f => f.id)).toEqual(['ENONCE1', 'ENONCE2'])
+    expect(sansLesCorrections(t.formesDe(p2)!.values(), corr).map(f => f.id)).toEqual(['ENONCE3'])
+  })
+  it('une question libre garde sa correction', async () => {
+    const { t, s, q1 } = await seanceAvecDeuxQuestions()
+    t.changerQuestion(s, q1, { libre: true })
+    expect([...formesDesCorrections(new Bobine(filmDe(t, s)))]).toEqual(['CORR3'])
+  })
+  it('une question posée avant tout geste : toute sa correction est retirée', async () => {
+    const t = new Tableau(null)
+    const p1 = t.ajouterPage('blanc', 0); await attendre(100)
+    t.migrerSeances()
+    const s = t.derniereSeance()!.id
+    t.poserQuestion(s, { t: Date.now(), page: p1 })
+    await attendre(2000)
+    await geste(t, p1, 0, 'REPONSE')
+    const film = filmDe(t, s)
+    expect(film.chapitres[0]).toMatchObject({ i: 0, question: { cherche: true } })
+    expect([...formesDesCorrections(new Bobine(film))]).toEqual(['REPONSE'])
+  })
+})
+
+describe('le résumé de la séance nomme les questions', () => {
+  it('le nom des questions « Cherche d\'abord » à la place du premier texte de la page', async () => {
+    const { t, s, q1 } = await seanceAvecDeuxQuestions()
+    const f = ficheDeLaSeance(t, s, 'Fonctions')!
+    expect(f.pages.map(p => p.questions)).toEqual([['Question 1'], ['Exercice 2 b']])
+    // Une page qui ne dit que sa réponse tapée au clavier : on ne la reprend pas
+    const p = { ...f.pages[0], textes: ['x = 4'] }
+    expect(faitEnClasse({ ...f, pages: [p] })).toEqual(['Question 1'])
+    expect(faitEnClasse({ ...f, pages: [{ ...p, questions: undefined }] })).toEqual(['x = 4'])
+    // Une question libre : pas d'arrêt, le résumé fait comme avant
+    t.changerQuestion(s, q1, { libre: true })
+    expect(ficheDeLaSeance(t, s, 'Fonctions')!.pages[0].questions).toBeUndefined()
   })
 })
