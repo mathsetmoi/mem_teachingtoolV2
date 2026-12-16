@@ -194,12 +194,26 @@ export function nombreLatex(v: number, decimales = 2): string {
   return nombreFr(v, decimales).replace(',', '{,}').replace('−', '-')
 }
 
+/** Un nombre tapé, dans la formule : écrit tel qu'il a été tapé, sans
+ *  arrondi (0,0000001 ne devient pas 0) ; en écriture scientifique quand
+ *  il est très petit ou très grand (10^{-7}, 2,5 × 10^{21}). π s'écrit π. */
+function nombreFormule(v: number): string {
+  if (Math.abs(v - Math.PI) < 1e-12) return '\\pi'
+  const s = String(v)
+  const sci = /^(\d(?:\.\d+)?)e([+-]\d+)$/.exec(s)
+  if (sci) {
+    const puissance = `10^{${Number(sci[2])}}`
+    return sci[1] === '1' ? puissance : `${sci[1].replace('.', '{,}')} \\times ${puissance}`
+  }
+  return s.replace('.', '{,}')
+}
+
 /** La formule d'un nœud ; prio : la priorité de ce qui l'entoure (pour les
  *  parenthèses) */
 function latex(n: Noeud, prio = 0): string {
   const par = (s: string, p: number) => p < prio ? parentheses(s) : s
   switch (n.k) {
-    case 'nombre': return Math.abs(n.v - Math.PI) < 1e-12 ? '\\pi' : nombreLatex(n.v, 6)
+    case 'nombre': return nombreFormule(n.v)
     case 'lettre': return GRECQUES[n.v] ?? n.v
     case 'moins': return par('-' + latex(n.a, 2), 1)
     case 'fonction': {
@@ -218,12 +232,19 @@ function latex(n: Noeud, prio = 0): string {
         case '/': return par(`\\dfrac{${latex(n.a)}}{${latex(n.b)}}`, 3)
         case '*': {
           const a = latex(n.a, 2), b = latex(n.b, 2)
-          // 2x, ax, 3(x+1), (x+1)(x−2) : sans signe ; 2 × 3, x × 2 : avec
-          const sans = n.implicite || (n.b.k !== 'nombre' && !commenceParNombre(n.b))
-          return par(sans ? `${a}${/^[a-zA-Z\\(]/.test(b) ? '' : ' '}${b}` : `${a} \\times ${b}`, 2)
+          // 2x, ax, 3(x+1), (x+1)(x−2), 2πx : sans signe ; 2 × 3, x × 2 :
+          // avec. Deux nombres côte à côte se liraient comme un seul (2(3)
+          // n'est pas 23), un nombre devant une fraction comme un nombre
+          // fractionnaire : le signe × les sépare.
+          const collent = /^[0-9]/.test(b) || (/^\\dfrac/.test(b) && /[0-9]$/.test(a))
+          const sans = !collent && (n.implicite || (n.b.k !== 'nombre' && !commenceParNombre(n.b)))
+          // Après une commande (\pi, \alpha), une lettre demande une espace :
+          // « \pix » serait une commande inconnue
+          const espace = !/^[a-zA-Z\\(]/.test(b) || (/\\[a-zA-Z]+$/.test(a) && /^[a-zA-Z]/.test(b))
+          return par(sans ? `${a}${espace ? ' ' : ''}${b}` : `${a} \\times ${b}`, 2)
         }
         case '^': {
-          const base = n.a.k === 'nombre' || n.a.k === 'lettre' ? latex(n.a) : parentheses(latex(n.a))
+          const base = (n.a.k === 'nombre' && !latex(n.a).includes(' ')) || n.a.k === 'lettre' ? latex(n.a) : parentheses(latex(n.a))
           return par(`${base}^{${latex(n.b)}}`, 4)
         }
       }
@@ -238,9 +259,172 @@ function commenceParNombre(n: Noeud): boolean {
   return false
 }
 
+// ---------- La pente, exacte ----------
+// La tangente se lit sur l'écriture elle-même, comme on dérive à la main :
+// chaque nœud de l'arbre rend sa valeur et ses deux nombres dérivés, à
+// gauche et à droite, par les règles de dérivation (somme, produit,
+// quotient, composée). Ce n'est pas une approximation : la pente de x² en 1
+// est 2, celle de x/3 est 1/3. Deux côtés permettent de voir un angle (|x|
+// en 0, 0,001|x| aussi) ; un côté infini, une tangente verticale (la racine
+// cubique en 0). Là où les règles ne concluent pas (0 × ∞), la pente de ce
+// côté est cherchée par le calcul, à plusieurs pas, et marquée approchée.
+
+/** Une valeur et ses nombres dérivés à gauche (g) et à droite (d) ;
+ *  ±Infinity : une pente verticale ; NaN : à chercher autrement */
+interface Pentes { v: number; g: number; d: number }
+
+function contientX(n: Noeud): boolean {
+  switch (n.k) {
+    case 'nombre': return false
+    case 'lettre': return n.v === 'x'
+    case 'moins': case 'fonction': return contientX(n.a)
+    case 'op': return contientX(n.a) || contientX(n.b)
+  }
+}
+
+/** u × v' quand u vaut 0 et v' est infini : u(x) ≈ u'·h et v(x) − v(x₀)
+ *  tend vers 0, le terme tend donc vers 0 (x·√x en 0) */
+function fois(u: number, du: number, dv: number): number {
+  if (u === 0 && !Number.isFinite(dv) && Number.isFinite(du)) return 0
+  return u * dv
+}
+
+/** Le nombre dérivé d'un côté (s = −1 : à gauche, 1 : à droite) de u^c, là
+ *  où u s'annule ; du : le nombre dérivé de u de ce côté. Près de x₀,
+ *  u ≈ du·(x − x₀) : u^c se compare à |x − x₀|^c. */
+function puissanceEnZero(c: number, du: number, s: -1 | 1): number {
+  if (!(c > 0) || !Number.isFinite(du) || du === 0) return NaN
+  if (c > 1) return 0
+  if (c === 1) return du
+  // 0 < c < 1 : la pente est infinie, du signe de la variation de ce côté
+  const signe = Math.sign(puissanceReelle(du * s, c))
+  return Number.isNaN(signe) ? NaN : s * signe * Infinity
+}
+
+function pentes(n: Noeud, x: number, w: Valeurs): Pentes {
+  switch (n.k) {
+    case 'nombre': return { v: n.v, g: 0, d: 0 }
+    case 'lettre': return n.v === 'x' ? { v: x, g: 1, d: 1 } : { v: valeur(n, x, w), g: 0, d: 0 }
+    case 'moins': { const a = pentes(n.a, x, w); return { v: -a.v, g: -a.g, d: -a.d } }
+    case 'fonction': {
+      const u = pentes(n.a, x, w), v = CALCULS[n.f](u.v)
+      // La dérivée de la fonction en u (la règle de la composée), ou le cas
+      // de u qui s'annule là où la fonction n'est pas dérivable
+      const cote = (du: number, s: -1 | 1): number => {
+        switch (n.f) {
+          case 'abs': return u.v !== 0 ? Math.sign(u.v) * du : s * Math.abs(du)
+          case 'racine': return u.v > 0 ? du / (2 * Math.sqrt(u.v)) : u.v === 0 ? puissanceEnZero(0.5, du, s) : NaN
+          case 'ln': return u.v > 0 ? du / u.v : NaN
+          case 'exp': return fois(v, 0, du)
+          case 'cos': return fois(-Math.sin(u.v), 0, du)
+          case 'sin': return fois(Math.cos(u.v), 0, du)
+          case 'tan': return du / (Math.cos(u.v) ** 2)
+        }
+      }
+      return { v, g: cote(u.g, -1), d: cote(u.d, 1) }
+    }
+    case 'op': {
+      const a = pentes(n.a, x, w), b = pentes(n.b, x, w)
+      switch (n.o) {
+        case '+': return { v: a.v + b.v, g: a.g + b.g, d: a.d + b.d }
+        case '-': return { v: a.v - b.v, g: a.g - b.g, d: a.d - b.d }
+        case '*': {
+          const cote = (da: number, db: number) => fois(b.v, db, da) + fois(a.v, da, db)
+          return { v: a.v * b.v, g: cote(a.g, b.g), d: cote(a.d, b.d) }
+        }
+        case '/': {
+          const cote = (da: number, db: number) => (fois(b.v, db, da) - fois(a.v, da, db)) / (b.v * b.v)
+          return { v: a.v / b.v, g: cote(a.g, b.g), d: cote(a.d, b.d) }
+        }
+        case '^': {
+          const v = puissanceReelle(a.v, b.v)
+          if (!contientX(n.b)) {
+            // u^c, c fixe : c·u^(c−1)·u', ou le cas de u qui s'annule
+            const c = b.v
+            const cote = (du: number, s: -1 | 1) => a.v !== 0
+              ? fois(c * puissanceReelle(a.v, c - 1), 0, du)
+              : puissanceEnZero(c, du, s)
+            return { v, g: cote(a.g, -1), d: cote(a.d, 1) }
+          }
+          // u^v, v variable : e^(v ln u), u > 0
+          if (!(a.v > 0)) return { v, g: NaN, d: NaN }
+          const cote = (da: number, db: number) => v * (db * Math.log(a.v) + b.v * da / a.v)
+          return { v, g: cote(a.g, b.g), d: cote(a.d, b.d) }
+        }
+      }
+    }
+  }
+}
+
+/** Le nombre dérivé d'un côté, par le calcul : le taux d'accroissement à
+ *  des pas de plus en plus petits (10⁻² à 10⁻⁷). Il se stabilise : la pente
+ *  (approchée) ; il grandit sans fin : la pente est infinie ; sinon, ou si
+ *  la fonction n'est pas définie de ce côté : NaN. */
+function penteCalculee(f: (x: number) => number, x: number, s: -1 | 1): number {
+  const y = f(x)
+  if (!Number.isFinite(y)) return NaN
+  const q: number[] = []
+  for (let k = 2; k <= 7; k++) {
+    const h = Math.pow(10, -k) * Math.max(1, Math.abs(x)), z = f(x + s * h)
+    if (!Number.isFinite(z)) return NaN
+    q.push((z - y) / (s * h))
+  }
+  const [a, b, c] = q.slice(-3)
+  const ecart = Math.max(Math.abs(c - b), Math.abs(b - a))
+  if (ecart <= 1e-5 * Math.max(1, Math.abs(c))) {
+    // L'erreur d'un taux d'un seul côté est proportionnelle au pas : elle
+    // se retire en combinant les deux derniers (pas 10 fois plus petit)
+    const m = (10 * c - b) / 9
+    return Math.abs(m) < 1e-9 ? 0 : m
+  }
+  // Infinie : le taux grandit d'au moins 30 % à chaque pas, toujours du
+  // même signe, et il est déjà grand
+  const grandit = q.slice(-4).every((v, i, l) => i === 0 || (Math.sign(v) === Math.sign(l[0]) && Math.abs(v) > 1.3 * Math.abs(l[i - 1])))
+  if (grandit && Math.abs(c) > 1e3) return Math.sign(c) * Infinity
+  return NaN
+}
+
+/** La tangente en un point d'une courbe :
+ *  - une droite y = mx + p (m approchée si elle n'a pas pu être lue
+ *    exactement sur l'écriture) ;
+ *  - une droite verticale x = a (la racine cubique en 0 ; √x en 0, où la
+ *    courbe commence) ;
+ *  - aucune : un angle (|x| en 0), un point de rebroussement, ou une
+ *    fonction qui n'est pas définie là. */
+export type Tangente =
+  | { genre: 'droite'; m: number; p: number; approchee: boolean }
+  | { genre: 'verticale'; a: number }
+  | { genre: 'aucune' }
+
+function tangenteDe(n: Noeud, x: number, w: Valeurs): Tangente {
+  const f = (t: number) => valeur(n, t, w)
+  const e = pentes(n, x, w)
+  if (!Number.isFinite(e.v)) return { genre: 'aucune' }
+  let approchee = false
+  const cote = (m: number, s: -1 | 1) => {
+    if (!Number.isNaN(m)) return m
+    const c = penteCalculee(f, x, s)
+    if (Number.isFinite(c)) approchee = true
+    return c
+  }
+  const g = cote(e.g, -1), d = cote(e.d, 1)
+  // Définie d'un seul côté (√x en 0) : la demi-tangente de ce côté
+  const l = Number.isNaN(g) ? (Number.isNaN(d) ? [] : [d]) : Number.isNaN(d) ? [g] : [g, d]
+  if (!l.length) return { genre: 'aucune' }
+  const [m1, m2 = m1] = l
+  if (!Number.isFinite(m1) || !Number.isFinite(m2)) return m1 === m2 ? { genre: 'verticale', a: x } : { genre: 'aucune' }
+  if (Math.abs(m1 - m2) > (approchee ? 1e-4 : 1e-9) * Math.max(1, Math.abs(m1))) return { genre: 'aucune' }
+  const m = l.length > 1 ? (m1 + m2) / 2 : m1
+  return { genre: 'droite', m: Math.abs(m) < 1e-12 ? 0 : m, p: e.v - m * x, approchee }
+}
+
 /** Une écriture lue */
 export type Lecture =
-  | { ok: true; calcul: (x: number, v: Valeurs) => number; lettres: string[]; latex: string }
+  | {
+    ok: true; calcul: (x: number, v: Valeurs) => number; lettres: string[]; latex: string
+    /** La tangente à la courbe au point d'abscisse x */
+    tangente: (x: number, v: Valeurs) => Tangente
+  }
   | { ok: false; erreur: string }
 
 /** Lit une écriture tapée au clavier. Les lettres autres que x (et e, le
@@ -252,7 +436,7 @@ export function lire(texte: string): Lecture {
     const l = new Set<string>()
     lettres(n, l)
     if (l.size > MAX_CURSEURS) return { ok: false, erreur: `Au plus ${MAX_CURSEURS} lettres en plus de x.` }
-    return { ok: true, calcul: (x, v) => valeur(n, x, v), lettres: [...l], latex: latex(n) }
+    return { ok: true, calcul: (x, v) => valeur(n, x, v), lettres: [...l], latex: latex(n), tangente: (x, v) => tangenteDe(n, x, v) }
   } catch (e) {
     return { ok: false, erreur: e instanceof Error ? e.message : 'Écriture à vérifier.' }
   }
@@ -448,12 +632,19 @@ export function dessinCourbes(o: P, r: RecetteCourbes, k = 1): Dessin {
     const xa = Math.min(Math.max(r.x0, x0), x1), ya = f(xa)
     if (Number.isFinite(ya)) {
       if (r.tangente) {
-        const m = derivee(f, xa)
-        if (m !== null) {
-          for (const morceau of morceaux(x => ya + m * (x - xa), r.fenetre, 2))
+        const t = l.tangente(xa, r.curseurs)
+        // L'équation au-dessus du repère, loin de la flèche de l'axe des
+        // ordonnées (au quart, au milieu ou aux trois quarts)
+        const ex = [0.5, 0.75, 0.25].map(t => o.x + t * L).sort((a, b) => Math.abs(b - X(ay)) - Math.abs(a - X(ay)))[0]
+        const poserEquation = (eq: { texte: string; latex: string }) =>
+          d.etiquettes.push({ texte: eq.texte, latex: eq.latex, p: { x: ex, y: o.y - 18 * k }, couleur: COULEUR_TANGENTE, taille: Math.round(taille * 1.15) })
+        if (t.genre === 'droite') {
+          for (const morceau of morceaux(x => t.p + t.m * x, r.fenetre, 2))
             d.lignes.push({ pts: morceau.map(p => arrondi({ x: X(p.x), y: Y(p.y) })), couleur: COULEUR_TANGENTE, taille: Math.max(1, 2.5 * k) })
-          const eq = equationDroite(m, ya - m * xa)
-          d.etiquettes.push({ texte: eq.texte, latex: eq.latex, p: { x: o.x + L / 2, y: o.y - 18 * k }, couleur: COULEUR_TANGENTE, taille: Math.round(taille * 1.15) })
+          poserEquation(equationDroite(t.m, t.p, t.approchee))
+        } else if (t.genre === 'verticale') {
+          d.lignes.push({ pts: [arrondi({ x: X(xa), y: o.y + H }), arrondi({ x: X(xa), y: o.y })], couleur: COULEUR_TANGENTE, taille: Math.max(1, 2.5 * k) })
+          poserEquation(equationVerticale(xa))
         }
       }
       if (r.point && ya >= y0 && ya <= y1) {
@@ -472,59 +663,169 @@ export function dessinCourbes(o: P, r: RecetteCourbes, k = 1): Dessin {
   return d
 }
 
-/** La dérivée en x, approchée ; null si la fonction n'y est pas dérivable
- *  (un coin, une demi-tangente verticale) */
+/** La dérivée en x, par le calcul seul (sans l'écriture) ; null si la
+ *  fonction n'y est pas dérivable : un angle, même très ouvert (0,001|x| en
+ *  0), une pente infinie (la racine cubique en 0), un côté non défini. Le
+ *  dessin, lui, lit la tangente exacte sur l'écriture (Lecture.tangente). */
 export function derivee(f: (x: number) => number, x: number): number | null {
-  const h = 1e-5
-  const g = (f(x + h) - f(x)) / h, d = (f(x) - f(x - h)) / h, m = (f(x + h) - f(x - h)) / (2 * h)
-  if (!Number.isFinite(m) || !Number.isFinite(g) || !Number.isFinite(d)) return null
-  if (Math.abs(g - d) > 1e-2 * Math.max(1, Math.abs(m))) return null
+  const g = penteCalculee(f, x, -1), d = penteCalculee(f, x, 1)
+  if (!Number.isFinite(g) || !Number.isFinite(d)) return null
+  if (Math.abs(g - d) > 1e-4 * Math.max(1, Math.abs(d))) return null
+  const m = (g + d) / 2
   return Math.abs(m) < 1e-9 ? 0 : m
 }
 
-/** L'équation y = mx + p, écrite comme au tableau (y = 2x − 1 ; y = −x ; y = 3) */
-export function equationDroite(m: number, p: number): { texte: string; latex: string } {
-  const r = (v: number) => Math.round(v * 100) / 100
-  const M = r(m), Pp = r(p)
+/** Un nombre d'une équation de tangente, écrit exactement quand on le peut :
+ *  avec trois décimales au plus (2 ; −0,5 ; 0,125), ou en fraction de petit
+ *  dénominateur (1/3 ; −5/6). Sinon il est arrondi (deux décimales, ou deux
+ *  chiffres pour un petit nombre : 0,0012), et dit approché (exact: false). */
+export function nombreEquation(v: number): { texte: string; latex: string; exact: boolean; zero: boolean } {
+  const pres = 1e-9 * Math.max(1, Math.abs(v))
+  const r = Math.round(v * 1000) / 1000
+  if (Math.abs(v - r) <= pres) return { texte: nombreFr(r, 3), latex: nombreLatex(r, 3), exact: true, zero: r === 0 }
+  for (let q = 2; q <= 12; q++) {
+    const n = Math.round(v * q)
+    if (Math.abs(v - n / q) > pres) continue
+    const moins = n < 0 ? '−' : ''
+    return { texte: `${moins}${Math.abs(n)}/${q}`, latex: `${n < 0 ? '-' : ''}\\frac{${Math.abs(n)}}{${q}}`, exact: true, zero: false }
+  }
+  const t = Math.abs(v) >= 0.01 ? nombreFr(v) : String(Number(v.toPrecision(2))).replace('.', ',').replace('-', '−')
+  return { texte: t, latex: t.replace(',', '{,}').replace('−', '-'), exact: false, zero: false }
+}
+
+/** L'équation y = mx + p, écrite comme au tableau (y = 2x − 1 ; y = −x ;
+ *  y = 3 ; y = ⅓x en fraction). Une équation dont un nombre est arrondi, ou
+ *  dont la pente n'a pu qu'être approchée, s'écrit avec ≈ : l'outil
+ *  n'affirme jamais une égalité fausse. */
+export function equationDroite(m: number, p: number, approchee = false): { texte: string; latex: string } {
+  const M = nombreEquation(m), Pp = nombreEquation(Math.abs(p) < 1e-12 ? 0 : p)
   let t = '', l = ''
-  if (M !== 0) {
-    const coef = M === 1 ? '' : M === -1 ? '−' : nombreFr(M)
-    t = `${coef}x`; l = `${coef.replace('−', '-').replace(',', '{,}')}x`
+  if (!M.zero) {
+    const un = M.texte === '1' ? '' : M.texte === '−1' ? '−' : M.texte
+    const frac = M.texte.includes('/')
+    t = frac ? `(${M.texte})x` : `${un}x`
+    l = M.latex === '1' ? 'x' : M.latex === '-1' ? '-x' : `${M.latex}x`
   }
-  if (Pp !== 0 || M === 0) {
-    if (!t) { t = nombreFr(Pp); l = nombreLatex(Pp) }
-    else { t += Pp < 0 ? ` − ${nombreFr(-Pp)}` : ` + ${nombreFr(Pp)}`; l += Pp < 0 ? ` - ${nombreLatex(-Pp)}` : ` + ${nombreLatex(Pp)}` }
+  if (!Pp.zero || M.zero) {
+    const Q = nombreEquation(Math.abs(p))
+    if (!t) { t = Pp.texte; l = Pp.latex }
+    else { t += p < 0 ? ` − ${Q.texte}` : ` + ${Q.texte}`; l += p < 0 ? ` - ${Q.latex}` : ` + ${Q.latex}` }
   }
-  return { texte: `y = ${t}`, latex: `y = ${l}` }
+  const egal = approchee || !M.exact || (!Pp.exact && !Pp.zero) ? '≈' : '='
+  return { texte: `y ${egal} ${t}`, latex: `y ${egal === '≈' ? '\\approx' : '='} ${l}` }
+}
+
+/** L'équation d'une tangente verticale : x = a */
+export function equationVerticale(a: number): { texte: string; latex: string } {
+  const A = nombreEquation(a)
+  return { texte: `x ${A.exact ? '=' : '≈'} ${A.texte}`, latex: `x ${A.exact ? '=' : '\\approx'} ${A.latex}` }
+}
+
+/** Entre deux points de la courbe, la fonction a-t-elle un saut (une
+ *  asymptote verticale, un trou) ? On coupe l'intervalle en deux, encore et
+ *  encore, en suivant la moitié où elle varie le plus : une fonction
+ *  continue y varie de moins en moins (une droite raide, comme
+ *  y = 100x − 101, aussi) ; près d'une asymptote, l'écart ne diminue pas.
+ *  Rend l'endroit du saut (xs) et les derniers points de chaque côté, ou
+ *  null si la fonction est continue entre les deux. */
+function saut(f: (x: number) => number, a: P, b: P, h: number): { g: P; d: P } | null {
+  let g = a, d = b
+  for (let i = 0; i < 64; i++) {
+    if (Math.abs(d.y - g.y) <= h * 1e-7) return null
+    const xm = (g.x + d.x) / 2
+    if (xm <= g.x || xm >= d.x) break
+    const ym = f(xm)
+    if (!Number.isFinite(ym)) return { g, d }
+    const m = { x: xm, y: ym }
+    if (Math.abs(ym - g.y) >= Math.abs(d.y - ym)) d = m; else g = m
+  }
+  // L'intervalle ne se coupe plus : la fonction y saute encore d'une
+  // hauteur visible
+  return Math.abs(d.y - g.y) > h * 1e-3 ? { g, d } : null
+}
+
+/** Des points de plus en plus près de l'asymptote en x = s, depuis le point
+ *  a (du côté de a), jusqu'à sortir de la fenêtre : la branche va jusqu'au
+ *  bord au lieu de s'arrêter au dernier point calculé. */
+function versAsymptote(f: (x: number) => number, a: P, s: number, y0: number, y1: number): P[] {
+  const l: P[] = []
+  for (let k = 1; k <= 40; k++) {
+    const x = s + (a.x - s) * Math.pow(2, -k), y = f(x)
+    if (!Number.isFinite(y)) break
+    l.push({ x, y })
+    if (y < y0 || y > y1) break
+  }
+  return l
+}
+
+/** Ce que le panneau dit sous « Tangente en M » quand aucune tangente
+ *  n'est tracée (vide sinon) */
+export function noteTangente(r: RecetteCourbes): string {
+  const i = r.fonctions.findIndex(t => lire(t).ok)
+  const l = i < 0 ? null : lire(r.fonctions[i])
+  if (!l?.ok) return ''
+  const x = Math.min(Math.max(r.x0, r.fenetre[0]), r.fenetre[1]), nom = NOMS_FONCTIONS[i], ex = nombreFr(x, 3)
+  if (!Number.isFinite(l.calcul(x, r.curseurs))) return `Pas de point M : ${nom} n'est pas définie en x = ${ex}.`
+  if (l.tangente(x, r.curseurs).genre !== 'aucune') return ''
+  return `Pas de tangente en M : ${nom} n'est pas dérivable en x = ${ex} (la courbe y fait un angle ou une pointe).`
+}
+
+/** Entre deux points calculés, des points de plus là où la courbe tourne
+ *  vite (près d'une asymptote, une exponentielle) : tant que le milieu de
+ *  la corde s'écarte de la courbe de plus d'un pixel et demi environ, on
+ *  coupe en deux (au plus 2¹⁰ fois). Seulement là où la corde se voit. */
+function affiner(f: (x: number) => number, a: P, b: P, y0: number, y1: number, prof: number, pts: (P | null)[]) {
+  if (prof >= 10 || (a.y > y1 && b.y > y1) || (a.y < y0 && b.y < y0)) return
+  const xm = (a.x + b.x) / 2, ym = f(xm)
+  if (!Number.isFinite(ym) || Math.abs(ym - (a.y + b.y) / 2) <= (y1 - y0) / 300) return
+  const m = { x: xm, y: ym }
+  affiner(f, a, m, y0, y1, prof + 1, pts)
+  pts.push(m)
+  affiner(f, m, b, y0, y1, prof + 1, pts)
 }
 
 /** Les morceaux de courbe dans la fenêtre : une ligne brisée par morceau,
  *  coupée là où la fonction n'est pas définie, là où elle sort de la
- *  fenêtre (au bord exactement), et aux sauts (1/x en 0). n : le nombre de
- *  points (une droite n'en demande que 2). */
+ *  fenêtre (au bord exactement), et à ses sauts : deux branches de part et
+ *  d'autre d'une asymptote ne sont jamais reliées (1/x en 0, 1/(10x − 1)
+ *  en 0,1, même entre deux points calculés). n : le nombre de points (une
+ *  droite n'en demande que 2). */
 export function morceaux(f: (x: number) => number, fenetre: [number, number, number, number], n = 480): P[][] {
   const [x0, x1, y0, y1] = fenetre, h = y1 - y0
+  // Les points calculés, null là où la courbe s'interrompt ; à un saut, les
+  // points qui mènent au bord de chaque côté
+  const pts: (P | null)[] = []
+  let avant: P | null = null
+  for (let i = 0; i <= n; i++) {
+    const x = x0 + (x1 - x0) * i / n, y = f(x)
+    const p = Number.isFinite(y) ? { x, y } : null
+    if (p && avant && n > 2 && Math.abs(p.y - avant.y) > h / 400) {
+      const s = saut(f, avant, p, h)
+      if (s) {
+        pts.push(...versAsymptote(f, avant, (s.g.x + s.d.x) / 2, y0, y1), null)
+        pts.push(...versAsymptote(f, p, (s.g.x + s.d.x) / 2, y0, y1).reverse())
+      } else affiner(f, avant, p, y0, y1, 0, pts)
+    }
+    pts.push(p)
+    avant = p
+  }
   const res: P[][] = []
   let cour: P[] = []
   const finir = () => { if (cour.length > 1) res.push(cour); cour = [] }
   const dedans = (y: number) => y >= y0 && y <= y1
   const bord = (a: P, b: P, y: number): P => ({ x: a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y), y })
-  let avant: P | null = null
-  for (let i = 0; i <= n; i++) {
-    const x = x0 + (x1 - x0) * i / n, y = f(x)
-    const p = Number.isFinite(y) ? { x, y } : null
+  avant = null
+  for (const p of pts) {
     if (!p) { finir(); avant = null; continue }
     if (avant) {
       const a = avant, b = p
-      // Un saut : on passe d'un bord à l'autre d'un coup (une asymptote)
-      const saut = Math.abs(b.y - a.y) > 3 * h && ((a.y > y1 && b.y < y0) || (a.y < y0 && b.y > y1))
-      if (saut) { finir(); avant = p; continue }
       const ia = dedans(a.y), ib = dedans(b.y)
       if (ia && ib) { if (!cour.length) cour.push(a); cour.push(b) }
       else if (ia && !ib) { if (!cour.length) cour.push(a); cour.push(bord(a, b, b.y > y1 ? y1 : y0)); finir() }
       else if (!ia && ib) { finir(); cour.push(bord(a, b, a.y > y1 ? y1 : y0), b) }
       else if ((a.y > y1 && b.y < y0) || (a.y < y0 && b.y > y1)) {
-        // Elle traverse toute la fenêtre entre deux points (très raide)
+        // Elle traverse toute la fenêtre entre deux points (très raide, et
+        // continue : les sauts sont déjà coupés)
         finir(); res.push([bord(a, b, a.y > y1 ? y1 : y0), bord(a, b, b.y > y1 ? y1 : y0)])
       }
     }

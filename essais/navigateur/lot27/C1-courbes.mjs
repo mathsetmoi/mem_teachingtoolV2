@@ -80,6 +80,9 @@ await p.screenshot({ path: SORTIE + 'B-pose.png' })
 {
   const avant = await nb()
   const curseur = `${pan} .curseur-courbes[data-lettre="a"] input[type="range"]`
+  // Le pied du panneau reste en vue (lot 30) : le curseur est amené au
+  // milieu du panneau pour ne pas être sous le pied
+  await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), curseur)
   const boite = await p.locator(curseur).boundingBox()
   await p.mouse.move(boite.x + boite.width * 0.6, boite.y + boite.height / 2)
   await p.mouse.down()
