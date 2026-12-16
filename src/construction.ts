@@ -95,7 +95,7 @@ export function normaliser(t: string) {
   r(/\b(\d+(?:[.,]\d+)?) cm de long(?:ueur)?\b/g, '$1 cm')
   r(/\b(?:de |d')?(\d+(?:[.,]\d+)?) cm de rayon\b/g, 'de rayon $1 cm')
   r(/\bde rayon (?:égal à |de )?(\d)/g, 'de rayon $1')
-  r(/\b(?:de |d')?(\d+(?:[.,]\d+)?) cm de c[ôo]t[ée]\b/g, 'de côté $1 cm')
+  r(/\b(?:de |d')?(\d+(?:[.,]\d+)?) cm de c[ôo]t[ée](?![a-zà-ÿ])/g, 'de côté $1 cm')
   r(/\bde (?:mesure )?(\d+(?:[.,]\d+)?)°/g, 'de $1°')
   // « segment AB » → « segment [AB] » ; « tel que AB = 6 cm » pour un segment
   r(new RegExp(`\\bsegment (${N})(${N})\\b`, 'g'), 'segment [$1$2]')
@@ -159,17 +159,38 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
     return n.map(x => pts.get(x)!)
   }
 
+  /** Une longueur nulle (« 0 cm ») ne se construit pas : on le dit */
+  const positive = (v: number, quoi: string) => {
+    if (!(v > 0)) throw new Error(`Une longueur de 0 cm ne se trace pas : donne une vraie longueur à ${quoi}.`)
+  }
+
+  /** Une demi-droite déjà tracée depuis un sommet, dont le point n'est pas encore
+   *  fixé : « angle BAC de 50° » trace [AC) sans savoir où mettre C */
+  const rayons = new Map<string, { o: string; dir: P }>()
+
   /** [AB] de longueur l : la règle, puis le point B. A est créé s'il n'existe pas. */
   const segment = (a: string, b: string, l: number | null, direction = { x: 1, y: 0 }) => {
     const gestes: Geste[] = []
+    if (l !== null) positive(l, `[${a}${b}]`)
     let A = pts.get(a), B = pts.get(b)
+    // Les deux points sont déjà là : la longueur demandée doit être la leur.
+    // Sinon on le dit, plutôt que de tracer en silence un segment d'une autre
+    // longueur que celle de la phrase.
+    if (A && B && l !== null && Math.abs(dist(A, B) - l) > 0.05 * CM) {
+      throw new Error(`[${a}${b}] mesure déjà ${cmTexte(dist(A, B) / CM)} : il ne peut pas mesurer aussi ${cmTexte(l / CM)}.`)
+    }
+    if (A && B && dist(A, B) < 1) throw new Error(`${a} et ${b} sont au même endroit : le segment [${a}${b}] n'a pas de longueur.`)
     if (!A && !B) {
       const o = nouvellePlace(l ?? 6 * CM)
       A = o; gestes.push(point(a, A))
-    } else if (!A) { A = plus(B!, direction, -(l ?? 6 * CM)); gestes.push(point(a, A)) }
+    } else if (!A) {
+      const r = rayons.get(a)
+      A = r && r.o === b ? plus(B!, r.dir, l ?? 6 * CM) : plus(B!, direction, -(l ?? 6 * CM)); gestes.push(point(a, A))
+    }
     if (!B) {
       if (l === null) throw new Error(`Il manque la longueur de [${a}${b}].`)
-      B = plus(A!, direction, l)
+      const r = rayons.get(b)
+      B = plus(A!, r && r.o === a ? r.dir : direction, l)
     }
     gestes.push({ k: 'regle', a: A!, b: B })
     recent = milieu(A!, B)
@@ -181,6 +202,7 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
 
   /** Triangle ABC par ses trois côtés : [AB] à la règle, puis deux arcs */
   const triangle = (a: string, b: string, c: string, ab: number, ac: number, bc: number, nom = 'triangle') => {
+    positive(ab, `[${a}${b}]`); positive(ac, `[${a}${c}]`); positive(bc, `[${b}${c}]`)
     if (ab >= ac + bc || ac >= ab + bc || bc >= ab + ac) throw new Error(`Ce ${nom} n'existe pas : chaque côté doit être plus court que la somme des deux autres.`)
     const { A, B } = segment(a, b, ab)
     const inter = intersectionCercles(A, ac, B, bc)!
@@ -205,8 +227,16 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
   }
 
   const lignes = texte.split(/\n|(?<=[a-zé\])0-9°])\.\s+(?=[A-ZÉ])/).map(x => x.trim()).filter(Boolean)
-  for (const ligne of lignes) {
-    const l = normaliser(ligne)
+  const normalisees = lignes.map(normaliser)
+  /** La longueur de [xy] donnée dans une ligne plus loin (« [AC] de 5 cm »,
+   *  « AC = 5 cm »), ou null : un point qu'on ne sait pas encore placer */
+  const longueurPlusLoin = (depuis: number, x: string, y: string): number | null => {
+    const re = new RegExp(`(?:\\[(?:${x}${y}|${y}${x})\\] de|(?<![A-Z])(?:${x}${y}|${y}${x}) =) ${NOMBRE} cm`)
+    for (const t of normalisees.slice(depuis + 1)) { const q = t.match(re); if (q) return lireNombre(q[1]) * CM }
+    return null
+  }
+  for (const [n, ligne] of lignes.entries()) {
+    const l = normalisees[n]
     let m: RegExpMatchArray | null
     try {
       // --- Points ---
@@ -246,6 +276,7 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
         const nomC = m[1]
         const gestes: Geste[] = []
         const r = m[2] ? lireNombre(m[2]) * CM : dist(exiger(m[1])[0], exiger(m[3])[0])
+        if (!(r > 0)) throw new Error(m[2] ? 'Un cercle de rayon 0 cm ne se trace pas : donne un vrai rayon.' : `${m[3]} est au centre : le cercle n'aurait pas de rayon.`)
         if (!pts.has(nomC)) gestes.push(point(nomC, plus(nouvellePlace(2 * r), { x: r, y: 0 })))
         const C = pts.get(nomC)!
         gestes.push({ k: 'compas', c: C, r, a0: -Math.PI / 2, a1: -Math.PI / 2 + 2 * Math.PI })
@@ -288,13 +319,31 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
         triangle(m[1], m[2], m[3], c, c, c, 'triangle équilatéral')
       }
       // --- Carré ABCD / rectangle ABCD ---
-      else if ((m = l.match(new RegExp(`(carr[ée]|rectangle)\\s+(${NOM})(${NOM})(${NOM})(${NOM})\\s+(?:de |tel que )?(?:c[ôo]t[ée] |longueur )?${NOMBRE}\\s*cm(?:\\s+(?:sur|et|de largeur|et de largeur)\\s+${NOMBRE}\\s*cm)?`)))) {
+      else if ((m = l.match(new RegExp(`(carr[ée]|rectangle)\\s+(${NOM})(${NOM})(${NOM})(${NOM})\\s+(?:de |tel que )?(?:c[ôo]t[ée] |longueur )?${NOMBRE}\\s*cm(?:\\s+(?:sur|et|de largeur|et de largeur)\\s+${NOMBRE}\\s*cm)?(?:,?\\s+(au-dessus|au-dessous|en dessous|en-dessous|sous|de l'autre côté|du côté de (${NOM}))(?: de \\[?\\(?${NOM}${NOM}[\\])]?)?)?`)))) {
         const carre = /carr/i.test(m[1])
         const [a, b, c, d] = [m[2], m[3], m[4], m[5]]
         const L = lireNombre(m[6]) * CM, H = carre ? L : m[7] ? lireNombre(m[7]) * CM : null
         if (H === null) throw new Error('Il faut la largeur du rectangle, par exemple « rectangle ABCD de 6 cm sur 4 cm ».')
+        positive(L, `[${a}${b}]`); positive(H, `[${a}${d}]`)
         const { A, B } = segment(a, b, L)
-        const haut = { x: 0, y: -1 }
+        // Les côtés [AD] et [BC] partent perpendiculairement à (AB), quelle que
+        // soit sa direction. Par défaut, ABCD tourne dans le sens direct (pour
+        // [AB] tracé de gauche à droite : vers le haut) ; « au-dessus »,
+        // « au-dessous », « de l'autre côté » ou « du côté de E » choisissent.
+        const u = unit(A, B)
+        let haut = { x: u.y, y: -u.x }
+        const cote = m[8]
+        if (cote) {
+          if (m[9]) {
+            const E = exiger(m[9])[0]
+            if ((E.x - A.x) * haut.x + (E.y - A.y) * haut.y < 0) haut = { x: -haut.x, y: -haut.y }
+          } else if (/autre/.test(cote)) haut = { x: -haut.x, y: -haut.y }
+          else {
+            // « au-dessus » et « au-dessous » se lisent à l'écran
+            const versLeHaut = cote === 'au-dessus'
+            if ((haut.y < 0) !== versLeHaut) haut = { x: -haut.x, y: -haut.y }
+          }
+        }
         const D = plus(A, haut, H), C = plus(B, haut, H)
         etapes.push({ consigne: `Équerre en ${a} : trace la perpendiculaire à (${a}${b}) et place ${d} à ${cmTexte(H / CM)} de ${a}.`,
           gestes: [{ k: 'equerre', o: A, w: haut, a: A, b: D }, point(d, D)] })
@@ -335,18 +384,25 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
         if (alpha <= 0 || alpha >= 180) throw new Error('Au rapporteur, un angle entre 0° et 180°.')
         let A = pts.get(nA), B = pts.get(n1)
         if (!A || !B) {
-          const r = segment(nA, n1, 6 * CM); A = r.A; B = r.B
+          const r = segment(nA, n1, longueurPlusLoin(n, nA, n1) ?? 6 * CM); A = r.A; B = r.B
         }
         const u = unit(A, B)
         const dir = { x: u.x * Math.cos(alpha * DEG) + u.y * Math.sin(alpha * DEG), y: -u.x * Math.sin(alpha * DEG) + u.y * Math.cos(alpha * DEG) }
         const marque = plus(A, dir, 6.4 * CM)
         etapes.push({ consigne: `Centre du rapporteur en ${nA}, zéro sur [${nA}${n1}) : repère la graduation ${alpha}°.`, gestes: [{ k: 'rapporteur', o: A, u, angle: alpha, marque }] })
-        const C = plus(A, dir, 7.5 * CM)                // au bout du trait, loin du repère
-        etapes.push({ consigne: `Trace la demi-droite [${nA}${n2}) qui passe par ce repère.`, gestes: [{ k: 'regle', a: A, b: plus(A, dir, 8 * CM) }, ...(n2.toUpperCase() === n2 ? [point(n2, C)] : [])] })
+        // Le point de l'autre côté : si une ligne plus loin donne la longueur
+        // (« Trace [AC] de 5 cm »), il attend cette ligne, sur la demi-droite ;
+        // sinon il se pose au bout du trait, loin du repère
+        const nomme = n2.toUpperCase() === n2 && !pts.has(n2)
+        const plusLoin = nomme ? longueurPlusLoin(n, nA, n2) : null
+        if (plusLoin !== null) rayons.set(n2, { o: nA, dir })
+        const C = plus(A, dir, 7.5 * CM)
+        etapes.push({ consigne: `Trace la demi-droite [${nA}${n2}) qui passe par ce repère.`, gestes: [{ k: 'regle', a: A, b: plus(A, dir, Math.max(8 * CM, (plusLoin ?? 0) + 1 * CM)) }, ...(nomme && plusLoin === null ? [point(n2, C)] : [])] })
       }
       // --- Hexagone régulier ABCDEF de côté 3 cm (au compas) ---
       else if ((m = l.match(new RegExp(`hexagone(?: r[ée]gulier)?\\s*((?:${NOM}){6})?\\s+de (?:c[ôo]t[ée]\\s+)?${NOMBRE}\\s*cm`)))) {
         const r = lireNombre(m[2]) * CM
+        positive(r, 'son côté')
         const n = m[1] ? noms(m[1]) : ['A', 'B', 'C', 'D', 'E', 'F'].filter(x => !pts.has(x))
         if (n.length < 6) throw new Error('Il faut six noms libres pour l\'hexagone.')
         const O = plus(nouvellePlace(2 * r), { x: r, y: -r * 0.2 })
@@ -359,11 +415,29 @@ export function compiler(texte: string, connus: Map<string, P>, ancre: P): Progr
       }
       else if (/^(?:[ée]tape|que remarques|justifie|observe|explique)/i.test(l)) continue
       else erreurs.push(`Je ne sais pas faire : « ${ligne.replace(/[.;]+$/, '')} ».` + suggestion(l))
+      // Une consigne comprise, mais pas toute la phrase : on le dit
+      if (m) { const r = reste(l, m); if (r) erreurs.push(`Dans « ${ligne.replace(/[.;]+$/, '')} », je n'ai pas compris « ${r} » : mets chaque consigne sur sa ligne.`) }
     } catch (e) {
       erreurs.push((e as Error).message)
     }
   }
   return { etapes, erreurs }
+}
+
+/**
+ * Ce qui reste d'une phrase une fois la consigne reconnue, sans les mots qui ne
+ * disent rien (« trace », « un », « puis »…). Vide : tout a été compris. Sinon,
+ * c'est un morceau qu'on aurait ignoré en silence, comme « et place son
+ * milieu I » après « Trace un segment [AB] de 6 cm ».
+ */
+export function reste(l: string, m: RegExpMatchArray): string {
+  const i = m.index ?? 0
+  const vides = /^(?:\(?[0-9]+[).]|[a-z]\)|-|•|puis|ensuite|enfin|d'abord|alors|on|trace|tracer|tracez|trace-le|construis|construire|construisez|construit|dessine|dessiner|dessinez|place|placer|placez|relie|relier|reliez|soit|un|une|le|la|l'|les|des|son|sa|ses|à|a|la règle|à la règle|au compas|à l'équerre|au rapporteur|en vraie grandeur|ci-dessous|ci-contre|sur ta feuille|sur la feuille|sur ton cahier)$/i
+  const morceaux = [l.slice(0, i), l.slice(i + m[0].length)].map(t => t
+    .replace(/(?<![a-zà-ÿ])(?:à la règle|au compas|à l'équerre|au rapporteur|en vraie grandeur|sur (?:ta|la) feuille|sur ton cahier|ci-dessous|ci-contre)(?![a-zà-ÿ])/gi, ' ')
+    .replace(/l'/g, "l' ").split(/[\s,:]+/).filter(Boolean))
+  const garde = (mots: string[]) => mots.filter(x => !vides.test(x)).length ? mots.join(' ').replace(/l' /g, "l'").trim() : ''
+  return [garde(morceaux[0]), garde(morceaux[1])].filter(Boolean).join(' … ')
 }
 
 /** L'angle orienté de (B→E) à (B→F), entre −π et π */

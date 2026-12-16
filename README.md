@@ -940,6 +940,24 @@ bissectrice en demi-droite)
 hexagone régulier. Les points déjà nommés sur la page servent. Une phrase non
 comprise est dite, pas devinée, avec une phrase modèle à recopier.
 
+Ce qui serait faux est dit, jamais construit en silence (lot 34) :
+
+- une longueur qui contredit la figure (« Trace [AB] de 5 cm » quand [AB]
+  mesure déjà 6 cm) est refusée, avec la longueur réelle ;
+- une longueur ou un rayon de 0 cm est refusé ;
+- un morceau de phrase non compris est signalé (« Trace un segment [AB] de
+  6 cm et place son milieu I » : le segment est tracé, et le message dit que
+  « et place son milieu I » n'a pas été compris). Les mots qui ne disent rien
+  (« trace », « un », « 1) », « à la règle », « au compas »…) ne comptent pas.
+
+Le carré et le rectangle se construisent perpendiculairement à [AB], même
+oblique, dans le sens direct par défaut (vers le haut pour [AB] tracé de
+gauche à droite) ; « au-dessus de [AB] », « au-dessous de [AB] », « de l'autre
+côté » ou « du côté de E » choisissent le côté. Après « Trace un angle BAC de
+50° », si une ligne plus loin donne la longueur (« Trace [AC] de 5 cm »), C
+attend cette ligne et se pose sur la demi-droite à 5 cm ; sinon il reste au
+bout du trait (7,5 cm), comme avant.
+
 Les tournures d'un énoncé passent : « segment AB de longueur 6 cm », « le
 segment [AB] mesurant 6cm », « tel que AB = 6 cm », « 6 cm de long », « de 4 cm
 de côté », « de 2,5 cm de rayon », « la perpendiculaire à la droite (AB) passant
