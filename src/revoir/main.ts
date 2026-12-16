@@ -12,8 +12,10 @@
 // classe (touche Q, voir seances.ts) est un chapitre marqué « question » :
 // on s'y arrête AVANT la correction, cadré sur ce que le professeur
 // voyait, et l'élève cherche d'abord ; la correction se joue quand il la
-// demande (« Voir la correction »). Le lien d'une question (&c=…) ouvre
-// directement là.
+// demande (« Voir la correction »). Le lien d'une question (&q=…, ou &c=…
+// dans les anciens liens) ouvre directement là. Une séance avec une question
+// « Cherche d'abord » s'ouvre sur le tableau d'avant cette question, jamais
+// sur la fin : la fin montrerait la correction.
 // =============================================================
 import 'katex/dist/katex.min.css'
 import './revoir.css'
@@ -199,18 +201,38 @@ async function ouvrir(film: FilmEleve) {
   dessinerMarques()
   remplirChapitres()
   commandes.hidden = false
-  // Un lien vers un chapitre (&c=3) ouvre directement à ce chapitre
-  const c = Math.max(1, Math.min(bobine.chapitres.length, Number(params.get('c')) || 0))
-  if (params.get('c') && bobine.chapitres[c - 1]?.question) {
-    // Le lien d'une question : l'énoncé, avant la correction
-    arreterAvantQuestion(c - 1, true)
-  } else if (params.get('c') && bobine.chapitres.length > 1) {
-    montrer(bobine.chapitres[c - 1].i, false)
-    carteChapitre(c - 1, true)
+  // Le lien d'une question (&q=…, la clé de son repère ; les anciens liens :
+  // &c=…, son rang) ouvre son énoncé, avant la correction ; un lien vers un
+  // chapitre (&c=3) ouvre directement à ce chapitre
+  const c = chapitreDuLien(bobine)
+  const premiere = bobine.chapitres.findIndex(x => x.question?.cherche)
+  if (c >= 0 && bobine.chapitres[c].question) {
+    arreterAvantQuestion(c, true)
+  } else if (c >= 0 && bobine.chapitres.length > 1) {
+    montrer(bobine.chapitres[c].i, false)
+    carteChapitre(c, true)
+  } else if (premiere >= 0) {
+    // Une question où l'on cherche d'abord : l'affiche montre le tableau juste
+    // avant elle, jamais la fin (elle montrerait la correction)
+    montrer(Math.max(0, bobine.chapitres[premiere].i - 1), false)
+    carteAffiche(premiere)
   } else {
     montrer(bobine.n - 1, false)        // l'affiche : le tableau tel qu'il était à la fin
     carteAffiche()
   }
+}
+
+/** Le chapitre que le lien demande (-1 : aucun) : &q=…, la clé d'un repère
+ *  de question (elle ne change pas si l'on ajoute une question avant) ;
+ *  sinon &c=…, le rang du chapitre (à partir de 1) */
+function chapitreDuLien(b: Bobine): number {
+  const q = Number(params.get('q'))
+  if (params.get('q') && Number.isFinite(q)) {
+    const i = b.chapitres.findIndex(x => x.question?.cle === q)
+    if (i >= 0) return i
+  }
+  if (!params.get('c')) return -1
+  return Math.max(1, Math.min(b.chapitres.length, Number(params.get('c')) || 0)) - 1
 }
 
 function aDesFormules(film: FilmEleve) {
@@ -687,12 +709,16 @@ function fermerCarte() {
   if (avait && !commandes.hidden) boutonLire.focus()
 }
 
-function carteAffiche() {
+/** L'affiche de la séance. avant : le rang de la première question où l'on
+ *  cherche d'abord ; le tableau est montré juste avant elle, et « Voir toute
+ *  la séance » mène à la fin, corrections comprises, seulement si on le demande */
+function carteAffiche(avant = -1) {
   const b = bobine!, f = b.film
   const details = [mmss(b.duree), b.nombreDePages > 1 ? `${b.nombreDePages} pages` : '']
   // L'affiche montre la page du dernier geste, telle qu'elle était à la fin
   const derniere = b.numero(b.page(b.n - 1))
-  const voir = b.nombreDePages > 1 && derniere > 0 ? `Voir la fin de la page ${derniere}` : 'Voir la fin de la séance'
+  const voir = avant >= 0 ? 'Voir toute la séance, corrections comprises'
+    : b.nombreDePages > 1 && derniere > 0 ? `Voir la fin de la page ${derniere}` : 'Voir la fin de la séance'
   carteHTML(`
     <p class="surtitre">${echapper(dateLisible(f.date))}</p>
     <h1>${echapper(f.titre)}</h1>
@@ -703,7 +729,10 @@ function carteAffiche() {
     </div>
     ${arretAuxChapitres && b.chapitres.some(c => c.question?.cherche) ? '<p class="aide">La lecture s\'arrête avant chaque correction : cherchez d\'abord sur votre cahier.</p>'
       : arretAuxChapitres && b.chapitres.length > 1 ? '<p class="aide">La lecture s\'arrête à la fin de chaque page : relancez quand vous avez recopié.</p>' : ''}`)
-  brancher({ lire: () => { montrer(0, false); lire() }, voir: () => { fermerCarte(); majCommandes() } })
+  brancher({
+    lire: () => { montrer(0, false); lire() },
+    voir: () => { fermerCarte(); if (avant >= 0) montrer(b.n - 1, false); majCommandes() },
+  })
 }
 
 /** « Fin de la page 1 » : le titre d'un arrêt dans une phrase */

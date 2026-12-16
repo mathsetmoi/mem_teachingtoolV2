@@ -6,7 +6,8 @@
 // fait la fiche que resume/fiche.ts résume. Rien n'est écrit.
 // =============================================================
 import type { Tableau } from '../document'
-import { deLaSeance } from '../seances'
+import { deLaSeance, nomDeQuestion } from '../seances'
+import type { QuestionSeance } from '../seances'
 import type { FicheDeSeance, PageResumee } from './fiche'
 import { contenuDeLaPage } from './fiche'
 
@@ -31,6 +32,7 @@ export function ficheDeLaSeance(t: Tableau, id: string, chapitre: string, mainte
       minute: q === undefined ? null : Math.max(0, q - s.debut),
       ...contenuDeLaPage([...(t.formesDe(p)?.values() ?? [])]),
       reprise: source && source.id !== s.id ? deLaSeance(source, maintenant) : null,
+      ...questionsDeLaPage(s.questions, p),
     }
   })
   return { debut: s.debut, fin, chapitre, pages, activites: t.activitesDe(s.pages) }
@@ -45,4 +47,11 @@ export function gestesDeLaSeance(t: Tableau, id: string): number {
   let n = 0
   for (const e of t.film.toArray()) if (e.t >= s.depuis && ici.has(e.page) && !e.seulOrdre && !e.naissance && !e.reglage) n++
   return n
+}
+
+/** Les noms des questions « Cherche d'abord » posées sur la page (rien s'il
+ *  n'y en a pas : le champ reste absent) */
+function questionsDeLaPage(questions: readonly QuestionSeance[], page: string): Pick<PageResumee, 'questions'> {
+  const noms = questions.map((q, r) => ({ q, nom: nomDeQuestion(q, r) })).filter(x => x.q.page === page && !x.q.libre).map(x => x.nom)
+  return noms.length ? { questions: noms } : {}
 }

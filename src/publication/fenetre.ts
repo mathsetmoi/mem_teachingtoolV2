@@ -44,6 +44,7 @@ import { ErreurRedaction, PAGES_MAX, cleRedaction, consignesDuProfesseur, demand
 import { ouvrirRedaction } from '../resume/reglage-vue'
 import { ouvrirQrEnGrand, svgQr } from './qr'
 import { messageEleveAbsent, nomDeLaFiche, peindrePageDeGarde } from './fiche-absent'
+import { formesDesCorrections, sansLesCorrections } from './enonces'
 import type { FicheAbsent } from './fiche-absent'
 import { exporterPdf } from '../sorties/export-pdf'
 import { icone } from '../icones'
@@ -169,6 +170,7 @@ export class Publication {
           <div class="p-frise" role="group" aria-label="La séance, geste après geste : cliquer pour ajouter une question"></div>
           <ol class="p-liste-questions"></ol>
           <label class="case p-q-fiche"><input type="checkbox" checked><span>Mettre les questions et leur QR sur la fiche de l'élève absent</span></label>
+          <label class="case p-q-enonces"><input type="checkbox"><span>Fiche de l'élève absent : énoncés seuls, sans les corrections</span></label>
         </fieldset>
         <div class="p-cahier" hidden>
           <label class="p-cahier-champ"><span>Texte pour le cahier de textes (vous pouvez le corriger)</span>
@@ -483,8 +485,12 @@ export class Publication {
     const f = film ?? this.film()
     const c = f.chapitres.findIndex(ch => ch.question?.cle === q.t)
     if (c < 0) return null
+    // &q= : la clé du repère, qui ne bouge pas si l'on ajoute une question
+    // avant ; &c= : son rang, pour un lecteur d'avant. Toujours les deux,
+    // même pour le premier chapitre : sans eux, le lien ouvrirait l'affiche
     const u = new URL(lien)
-    if (c > 0) u.searchParams.set('c', String(c + 1)); else u.searchParams.delete('c')
+    u.searchParams.set('c', String(c + 1))
+    u.searchParams.set('q', String(q.t))
     return u.toString()
   }
 
@@ -552,6 +558,7 @@ export class Publication {
     })
     ;(bloc.querySelector('legend') as HTMLElement).textContent = qc.questions.length ? `Questions de la séance (${qc.questions.length})` : 'Questions de la séance'
     ;(bloc.querySelector('.p-q-fiche') as HTMLElement).hidden = !qc.questions.length
+    ;(bloc.querySelector('.p-q-enonces') as HTMLElement).hidden = !qc.questions.some(q => !q.libre)
     this.dessinerFrise(qc)
   }
 
@@ -781,16 +788,22 @@ export class Publication {
     const chapitre = this.app.classeur.nom
     // Les questions et leur lien, si la case est cochée (voir majQuestions)
     const qc = this.questionsChoisies(), avecQuestions = !!qc?.questions.length && (d.querySelector('.p-q-fiche input') as HTMLInputElement).checked
-    const film = avecQuestions ? this.film() : null
+    // Énoncés seuls (la case) : les pages sans ce qui a été écrit pendant la
+    // correction d'une question « Cherche d'abord » (voir enonces.ts)
+    const caseEnonces = d.querySelector('.p-q-enonces') as HTMLElement
+    const enonces = !!qc?.questions.some(q => !q.libre) && !caseEnonces.hidden && (caseEnonces.querySelector('input') as HTMLInputElement).checked
+    const film = avecQuestions || enonces ? this.film() : null
+    const corrections = enonces && film ? formesDesCorrections(new Bobine(film)) : null
     const questions = avecQuestions && film ? qc!.questions.filter(q => film.chapitres.some(c => c.question?.cle === q.t))
       .map(q => ({ nom: nomDeQuestion(q, qc!.questions.indexOf(q)), lien: lien ? this.lienDeQuestion(q, film) : null })) : []
-    const f: FicheAbsent = { jour: jour(s.debut), chapitre, titre: (d.querySelector('.p-titre') as HTMLInputElement).value, texte, lien, ...(questions.length ? { questions } : {}) }
+    const f: FicheAbsent = { jour: jour(s.debut), chapitre, titre: (d.querySelector('.p-titre') as HTMLInputElement).value, texte, lien, ...(questions.length ? { questions } : {}), ...(corrections ? { enonces: true } : {}) }
     const message = messageEleveAbsent(f)
     let copie = true
     try { await navigator.clipboard.writeText(message) } catch { copie = false }
     const pages = this.pagesChoisies()
     const ui = this.app.ui
-    const hote = { ...ui.hotePdf(), pages: () => pages }
+    const base = ui.hotePdf()
+    const hote = { ...base, pages: () => pages, ...(corrections ? { formesDe: (p: string) => sansLesCorrections(base.formesDe(p), corrections) } : {}) }
     const jourCourt = new Date(s.debut).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })
     const fait = await exporterPdf(hote, pages, {
       titre: `Séance du ${f.jour}${chapitre ? ' · ' + chapitre : ''}`, nom: nomDeLaFiche(jourCourt, chapitre),

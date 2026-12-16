@@ -32,6 +32,9 @@ export interface FicheAbsent {
   /** Les questions de la séance (ses repères, voir seances.ts) et le lien
    *  de chacune (null : pas encore publiée) ; facultatif */
   questions?: { nom: string; lien: string | null }[]
+  /** Les pages sont les énoncés seuls, sans les corrections des questions
+   *  « Cherche d'abord » (voir enonces.ts) ; facultatif */
+  enonces?: boolean
 }
 
 /** Le texte du cahier de textes sans les marques de Pronote (**gras**,
@@ -53,7 +56,7 @@ export function messageEleveAbsent(f: FicheAbsent): string {
     lignes.push('Chaque question, pour chercher avant de voir la correction :')
     for (const q of questions) lignes.push(`• ${q.nom} : ${q.lien}`)
   }
-  lignes.push('Les pages du tableau sont dans le PDF joint.')
+  lignes.push(f.enonces ? 'Les énoncés sont dans le PDF joint : cherche d\'abord, puis regarde la correction dans le replay.' : 'Les pages du tableau sont dans le PDF joint.')
   return lignes.join('\n')
 }
 
@@ -97,7 +100,8 @@ export function peindrePageDeGarde(x: CanvasRenderingContext2D, pap: Papier, f: 
   y += 6 * mm
   ecrire('Ce qu\'on a fait', 17, true); y += 9 * mm
   x.font = `${14 * s}px ${police}`
-  const texte = texteSansMarques(f.texte) || 'Les pages du tableau sont à la suite.'
+  const texte = (texteSansMarques(f.texte) || 'Les pages du tableau sont à la suite.')
+    + (f.enonces ? '\n\nLes pages qui suivent sont les énoncés seuls : cherche d\'abord, la correction est dans le replay.' : '')
   const lignes = couperEnLignes(texte, largeur, t => x.measureText(t).width)
   // Les questions avec un lien : une rangée de petits QR, au-dessus du grand
   const questions = f.lien ? (f.questions ?? []).filter((q): q is { nom: string; lien: string } => !!q.lien).slice(0, QUESTIONS_SUR_LA_FICHE) : []
