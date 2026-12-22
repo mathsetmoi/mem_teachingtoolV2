@@ -23,8 +23,8 @@ describe('les calculs de base', () => {
   })
 
   it('en 5e, le résultat écrit est le bon, et les nombres changent', () => {
-    expect(CALCULS_DE_BASE_5E.length).toBe(26)
-    for (const a of CALCULS_DE_BASE_5E) {
+    expect(CALCULS_DE_BASE_5E.length).toBe(40)
+    for (const a of CALCULS_DE_BASE_5E.filter(x => !x.id.startsWith('completer-'))) {
       const vus = new Set<string>()
       for (let k = 0; k < 60; k++) {
         const q = a.generer()
@@ -35,6 +35,21 @@ describe('les calculs de base', () => {
         vus.add(q.enonce)
       }
       expect(vus.size, a.id).toBeGreaterThan(3)
+    }
+  })
+
+  it('les égalités à compléter : le nombre trouvé les rend justes, et il change', () => {
+    const autos = CALCULS_DE_BASE_5E.filter(a => a.id.startsWith('completer-'))
+    expect(autos.length).toBe(6)
+    const valeur = (c: string) => { const [x, signe, y] = c.split(' '); return y === undefined ? lire(x) : signe === '\\times' ? lire(x) * lire(y) : lire(x) / lire(y) }
+    for (const a of autos) {
+      const reponses = new Set<string>()
+      for (let k = 0; k < 80; k++) {
+        const q = a.generer(), [g, d] = /^Compléter : \$(.*)\$$/.exec(q.enonce)![1].replace('\\ldots', q.reponse).split(' = ').map(valeur)
+        expect(g, q.enonce).toBeCloseTo(d, 9)
+        reponses.add(q.reponse)
+      }
+      expect(reponses.size, a.id).toBeGreaterThan(2)
     }
   })
 

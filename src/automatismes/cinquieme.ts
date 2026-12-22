@@ -9,6 +9,7 @@ import * as F from '../figures'
 import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
 import { EXPRESSIONS_5E } from './expressions-cinquieme'
+import { PUISSANCES_ET_FIGURES_5E } from './puissances-et-figures-cinquieme'
 import { FRACTIONS_ET_DIVISEURS_5E } from './fractions-et-diviseurs-cinquieme'
 import { rangerSousObjectif } from '../objectifs-flash'
 import type { Automatisme, Question, QuestionCours } from './outils'
@@ -1823,5 +1824,7 @@ AUTOMATISMES_5E.push(...CALCULS_DE_BASE_5E)
 AUTOMATISMES_5E.push(...EXPRESSIONS_5E)
 // La divisibilité, comparer et additionner des fractions, diviser par un décimal
 AUTOMATISMES_5E.push(...FRACTIONS_ET_DIVISEURS_5E)
+// Les carrés et les cubes, aires et volumes, deux droites sécantes, la demi-droite graduée
+AUTOMATISMES_5E.push(...PUISSANCES_ET_FIGURES_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)

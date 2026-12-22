@@ -1078,21 +1078,30 @@ page derrière reste vide. On y choisit :
   `src/automatismes/calculs-de-base.ts`), choisis par le professeur dans un
   manuel, une question du manuel par exercice, avec des nombres qui changent :
   en 5e, six tables (4, 5, 8, 2, 9, 6) dans Nombres rationnels et dans
-  Puissances, dix « multiplier ou diviser par 10, 100, 1 000 » et quatre
-  produits en lien avec les tables dans Opérations ; en 4e, trois additions
+  Puissances, dix-huit « multiplier ou diviser par 10, 100, 1 000 » (dont six
+  à compléter : 1 200 = 1,2 × …) et dix produits en lien avec les tables dans
+  Opérations ; en 4e, trois additions
   répétées (3 + 3 + 3 + 3 + 3 = … × …, 3 × 1/2 = … + … + …,
   1/4 + 1/4 + 1/4 + 1/4 = … × …). Du même manuel, sous les objectifs
   d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
   nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
-  parenthèses (11, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
-  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Puis
+  parenthèses (20, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
+  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 12). Puis
   (`src/automatismes/fractions-et-diviseurs-cinquieme.ts`) : la divisibilité
   par 2, 3, 5, 9 et 10 (4, dans OFFI et dans OBJ10 d'Opérations), « Comparer
   les fractions … et … » (4, dans OFFI et dans OBJ1 de Nombres rationnels),
   le nombre quotient (4, OFFI), additionner et soustraire des fractions (2
   dans OFFI, 4 dans OBJ2), diviser par un décimal (OBJ3 d'Opérations, 6), lire
   une division euclidienne dans une égalité (4, OFFI) et prendre la fraction
-  d'un nombre dite en mots (5, OFFI).
+  d'un nombre dite en mots (5, OFFI). Enfin
+  (`src/automatismes/puissances-et-figures-cinquieme.ts`, 30 exercices) :
+  dans Puissances, écrire un nombre sous la forme d'un carré (6, OBJ2 et
+  OBJ4), les puissances simples (6, OBJ1), les calculs avec des puissances (4,
+  OBJ5) et l'aire du carré (2, OBJ1) ; dans Représentation de l'espace, le
+  volume et l'arête du cube (3, OBJ3) et l'aire du disque (2, OBJ5) ; dans
+  OFFI, deux droites sécantes (3, Angles), un angle d'un triangle isocèle codé
+  (1, Triangles) et l'abscisse d'un point sur une demi-droite graduée où
+  seuls 0 et 1 sont écrits (3, Repérage).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

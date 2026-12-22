@@ -133,6 +133,17 @@ export function deuxAngles(sorte: 'adjacents' | 'opposes' | 'supplementaires' | 
   return svg(320, 160, r)
 }
 
+/** Deux droites sécantes et leurs cinq points nommés [A, B, C, D, E] : A et B
+ *  sur l'une, C et D sur l'autre, E à l'intersection. L'angle AED mesure
+ *  `m` degrés (aigu) ; `depart` est l'inclinaison de la droite (AB). */
+export function droitesSecantes(noms: string[], m: number, depart: number) {
+  const E = { x: 160, y: 110 }, [A, B, C, D] = [180 + depart, depart, depart - m, 180 + depart - m].map(a => dir(E, a, 125))
+  let r = ligne(A, B) + ligne(C, D)
+  ;[A, B, C, D].forEach((p, i) => { r += point(p) + nom({ x: E.x + (p.x - E.x) * 1.18, y: E.y + (p.y - E.y) * 1.18 }, noms[i], 26) })
+  // Le nom de l'intersection va dans l'un des deux angles obtus, où il y a de la place
+  r += nom(dir(E, depart + (180 - m) / 2, 24), noms[4], 26)
+  return cadre([A, B, C, D], r, 38, 'fig fig-grande')
+}
 /** Un angle xOy et une demi-droite [Oz) entre ses côtés, mesures écrites */
 export function bissectriceFig(m1: number, m2: number) {
   const O = { x: 40, y: 170 }, x = dir(O, 8, 210), z = dir(O, 8 + m1, 210), y = dir(O, 8 + m1 + m2, 200)
@@ -180,6 +191,16 @@ export function triangleCode(sorte: Triangle, tourne = 0) {
 }
 
 // ---------- Quadrilatères et polygones ----------
+/** Un triangle isocèle codé, ses sommets nommés (le sommet principal
+ *  d'abord), avec la mesure de l'angle au sommet principal */
+export function triangleIsoceleAngle(noms: string[], angle: number, tourne = 0) {
+  const S = { x: 0, y: 0 }, p = tourner([S, dir(S, -90 - angle / 2, 170), dir(S, -90 + angle / 2, 170)], S, tourne)
+  const c = centre(p), m = milieu(p[1], p[2]), l = dist(S, m), vers = { x: m.x / l, y: m.y / l }
+  let r = poly(p) + traits(p[0], p[1], 1) + traits(p[0], p[2], 1) + arcAngle(p[0], p[1], p[2], 24)
+  r += texte({ x: vers.x * 54, y: vers.y * 54 }, `${angle}°`, 'font-size="22"')
+  p.forEach((q, i) => { const d = dist(q, c); r += nom({ x: q.x + (q.x - c.x) / d * 20, y: q.y + (q.y - c.y) / d * 20 }, noms[i], 26) })
+  return cadre(p, r, 38, 'fig fig-grande')
+}
 export type Polygone = 'carre' | 'rectangle' | 'losange' | 'parallelogramme' | 'trapeze' | 'pentagone' | 'hexagone' | 'quadrilatere'
 export function polygone(sorte: Polygone, tourne = 0) {
   let p: P[]

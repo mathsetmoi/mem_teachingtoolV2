@@ -86,6 +86,21 @@ export const EXPRESSIONS_5E: Automatisme[] = [
     const b = ent(3, 9), q = ent(3, 9), c = ent(2, 3), reste = ent(1, 12)
     return [`${reste + q * c} - ${b * q} \\div ${b} \\times ${c}`, reste]
   }),
+  // Du même exercice : 6 + 4 × 5 ; 35 ÷ 7 + 6 × 8 ; 9,56 − 11 ÷ 2
+  enchainement('sans-parentheses-somme-bis', 'Ajouter un produit à un nombre', () => {
+    const a = ent(2, 19), b = ent(2, 9), c = ent(2, 9)
+    return [`${a} + ${b} \\times ${c}`, a + b * c]
+  }),
+  enchainement('sans-parentheses-quotient-table', 'Un quotient de la table, plus un produit', () => {
+    const b = ent(3, 9), q = ent(3, 9), c = ent(3, 9), d = ent(3, 9)
+    return [`${b * q} \\div ${b} + ${c} \\times ${d}`, q + c * d]
+  }),
+  enchainement('sans-parentheses-centiemes', 'Un nombre à deux décimales moins un quotient', () => {
+    const n = choix([3, 5, 7, 9, 11, 13]), moitie = 50 * n
+    let centiemes: number
+    do { centiemes = moitie + ent(11, 450) } while (centiemes % 10 === 0)
+    return [`${nb(centiemes / 100)} - ${n} \\div 2`, (centiemes - moitie) / 100]
+  }),
 
   // Avec parenthèses : (14 + 11) × 2 ; (62 − 12) ÷ 5 ; (300 + 2 × 50) × 4 ; (3,3 + 3,7) × (15 − 5)
   enchainement('avec-parentheses-somme', 'Une somme, puis un produit', () => {
@@ -104,6 +119,33 @@ export const EXPRESSIONS_5E: Automatisme[] = [
   enchainement('avec-parentheses-deux', 'Le produit de deux parenthèses', () => {
     const s = ent(4, 9), x = 10 * ent(1, s - 2) + ent(1, 9), b = ent(3, 9), d = choix([5, 10])
     return [`(${nb(x / 10)} + ${nb(s - x / 10)}) \\times (${b + d} - ${b})`, s * d]
+  }),
+
+  // Avec ou sans : 5 × (8 + 2) − 3 ; 5 × 8 + 2 − 3 ; 9 × 7 + 5 × 2 ;
+  // 9 × (7 + 5 × 2) ; 9 × (7 + 5) × 2 ; (9 × 7 + 5) × 2
+  enchainement('parentheses-ou-non-1', 'Un produit par une somme, moins un nombre', () => {
+    const a = ent(3, 9), b = ent(2, 8), c = ent(1, 10 - b), d = ent(2, 8)
+    return [`${a} \\times (${b} + ${c}) - ${d}`, a * (b + c) - d]
+  }),
+  enchainement('parentheses-ou-non-2', 'Un produit, plus un nombre, moins un nombre', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(2, 5), d = ent(2, 9)
+    return [`${a} \\times ${b} + ${c} - ${d}`, a * b + c - d]
+  }),
+  enchainement('parentheses-ou-non-3', 'La somme de deux produits', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(3, 9), d = ent(2, 5)
+    return [`${a} \\times ${b} + ${c} \\times ${d}`, a * b + c * d]
+  }),
+  enchainement('parentheses-ou-non-4', 'Un nombre fois une somme qui contient un produit', () => {
+    const a = ent(2, 9), c = ent(2, 5), d = ent(2, 4), b = ent(2, 9)
+    return [`${a} \\times (${b} + ${c} \\times ${d})`, a * (b + c * d)]
+  }),
+  enchainement('parentheses-ou-non-5', 'Une somme entre deux facteurs', () => {
+    const a = ent(2, 9), b = ent(2, 7), c = ent(2, 5), d = choix([2, 3, 5, 10])
+    return [`${a} \\times (${b} + ${c}) \\times ${d}`, a * (b + c) * d]
+  }),
+  enchainement('parentheses-ou-non-6', 'Un produit et une somme entre parenthèses, puis un produit', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(2, 9), d = ent(2, 3)
+    return [`(${a} \\times ${b} + ${c}) \\times ${d}`, (a * b + c) * d]
   }),
 
   // 5 —×3→ … —+4→ … ; 7 —+10→ … —×2→ …
@@ -140,5 +182,30 @@ export const EXPRESSIONS_5E: Automatisme[] = [
   astucieux('distributivite-facteur-difference', 'Un facteur commun dans une différence', () => {
     const b = ent(2, 9), n = ent(12, 49)
     return [`${100 + b} \\times ${n} - ${b} \\times ${n}`, 100 * n]
+  }),
+  // 103 × 12 ; 99 × 21 ; 1,01 × 19 ; 1,5 × 0,6 + 1,5 × 0,4 ; 22 × 17 + 22 × 13 ; 9,1 × 1,8 + 9,1 × 8,2
+  astucieux('distributivite-100-plus-dizaine', 'Un peu plus que 100, fois un nombre de deux chiffres', () => {
+    const n = 100 + ent(1, 5), k = ent(11, 19)
+    return [`${n} \\times ${k}`, n * k]
+  }),
+  astucieux('distributivite-99-premier', '99 fois un nombre', () => {
+    const n = choix([98, 99]), k = ent(11, 31)
+    return [`${n} \\times ${k}`, n * k]
+  }),
+  astucieux('distributivite-un-et-centiemes', 'Un peu plus que 1, fois un nombre', () => {
+    const n = 100 + ent(1, 3), k = ent(11, 29)
+    return [`${nb(n / 100)} \\times ${k}`, n * k / 100]
+  }),
+  astucieux('distributivite-facteur-decimal-un', 'Un facteur commun décimal, une somme égale à 1', () => {
+    const x = 10 * ent(1, 9) + ent(1, 9), a = ent(1, 9)
+    return [`${nb(x / 10)} \\times ${nb(a / 10)} + ${nb(x / 10)} \\times ${nb((10 - a) / 10)}`, x / 10]
+  }),
+  astucieux('distributivite-facteur-dizaines', 'Un facteur commun, une somme de dizaines', () => {
+    const n = ent(11, 32), s = 10 * ent(2, 4), a = ent(11, s - 1)
+    return [`${n} \\times ${a} + ${n} \\times ${s - a}`, n * s]
+  }),
+  astucieux('distributivite-facteur-decimal-dix', 'Un facteur commun décimal, une somme égale à 10', () => {
+    const x = 10 * ent(1, 9) + ent(1, 9), a = 10 * ent(1, 8) + ent(1, 9)
+    return [`${nb(x / 10)} \\times ${nb(a / 10)} + ${nb(x / 10)} \\times ${nb((100 - a) / 10)}`, x]
   }),
 ]
