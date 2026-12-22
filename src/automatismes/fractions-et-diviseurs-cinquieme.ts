@@ -40,11 +40,12 @@ function fraction(n: [number, number], d: [number, number], garder: (n: number, 
 
 // ---------- Les critères de divisibilité ----------
 const DIVISEURS = [2, 3, 5, 9, 10]
+/** La consigne est celle du manuel, mot pour mot : le professeur l'a choisie */
 const divisible = (tirer: () => number) => (): Question => {
   const n = tirer()
   return {
-    enonce: `Par lesquels des nombres ${etL(DIVISEURS.map(d => `$${d}$`))} le nombre $${grandNb(n)}$ est-il divisible ?`,
-    reponse: mot(`par ${etL(DIVISEURS.filter(d => n % d === 0).map(d => `$${d}$`))}`),
+    enonce: `Identifie la (ou les) bonne(s) réponse(s). $${grandNb(n)}$ est un multiple de : ${DIVISEURS.map(d => `$${d}$`).join(' • ')}`,
+    reponse: mot(etL(DIVISEURS.filter(d => n % d === 0).map(d => `$${d}$`))),
   }
 }
 // 45 ; 102 ; 450 ; 355

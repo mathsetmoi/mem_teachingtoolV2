@@ -47,7 +47,7 @@ describe('les fractions et les diviseurs de 5e', () => {
 
   it('la divisibilité : les cinq diviseurs, et la bonne liste', () => {
     chaque(/^divisible-/, q => {
-      const n = Number(/le nombre \$(.*?)\$/.exec(q.enonce)![1].replace('\\,', ''))
+      const n = Number(/\$(.*?)\$ est un multiple de/.exec(q.enonce)![1].replace('\\,', ''))
       const dits = [...q.reponse.matchAll(/\$(\d+)\$/g)].map(m => Number(m[1]))
       expect(dits, q.enonce).toEqual([2, 3, 5, 9, 10].filter(d => n % d === 0))
     })
