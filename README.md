@@ -1086,7 +1086,8 @@ page derrière reste vide. On y choisit :
   d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
   nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
   parenthèses (20, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
-  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 12). Puis
+  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 28, dont × 11, 12,
+  13 et × 9, 19, 29). Puis
   (`src/automatismes/fractions-et-diviseurs-cinquieme.ts`) : la divisibilité
   par 2, 3, 5, 9 et 10 (4, dans OFFI et dans OBJ10 d'Opérations), « Comparer
   les fractions … et … » (4, dans OFFI et dans OBJ1 de Nombres rationnels),
@@ -1101,7 +1102,14 @@ page derrière reste vide. On y choisit :
   volume et l'arête du cube (3, OBJ3) et l'aire du disque (2, OBJ5) ; dans
   OFFI, deux droites sécantes (3, Angles), un angle d'un triangle isocèle codé
   (1, Triangles) et l'abscisse d'un point sur une demi-droite graduée où
-  seuls 0 et 1 sont écrits (3, Repérage).
+  seuls 0 et 1 sont écrits (3, Repérage). Et
+  (`src/automatismes/calcul-litteral-cinquieme.ts`, 47 exercices) : dans
+  Calcul littéral, produire une formule (4, OBJ1), substituer (4, OBJ2),
+  « Tester l'égalité … pour x = … » (4, OBJ3 ; la réponse donne le calcul de
+  chaque membre), développer (8, OBJ5), réduire (5, OBJ6), une formule de
+  tableur à étirer (2, OBJ9), résoudre ax = c et x + b = c (8, OBJ12) ; dans
+  Puissances, substituer dans une expression avec une puissance (4, OBJ6) ;
+  dans Nombres rationnels, le nombre quotient (8, OFFI).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

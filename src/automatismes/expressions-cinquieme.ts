@@ -46,6 +46,12 @@ const astucieux = (id: string, titre: string, tirer: () => [string, number]) => 
   return { enonce: `Calculer astucieusement : $${expression}$`, reponse: grandNb(valeur) }
 })
 
+/** Un produit qui se calcule de tête : 17 × 12 = 17 × 10 + 17 × 2 ; 6 × 29 = 6 × 30 − 6 */
+const produitAstucieux = (id: string, titre: string, tirer: () => [number, number]) => astucieux(`distributivite-${id}`, titre, () => {
+  const [a, b] = tirer()
+  return [`${grandNb(a)} \\times ${grandNb(b)}`, a * b]
+})
+
 export const EXPRESSIONS_5E: Automatisme[] = [
   // 5 + 3 × 7 ; (11 + 8) × 17 ; 13 ÷ 5 − 1 ; 13 × (5 − 1)
   nature('nature-somme', 'Nature : une somme', () => [`${ent(2, 19)} + ${ent(2, 9)} \\times ${ent(2, 9)}`, 'une somme']),
@@ -208,4 +214,22 @@ export const EXPRESSIONS_5E: Automatisme[] = [
     const x = 10 * ent(1, 9) + ent(1, 9), a = 10 * ent(1, 8) + ent(1, 9)
     return [`${nb(x / 10)} \\times ${nb(a / 10)} + ${nb(x / 10)} \\times ${nb((100 - a) / 10)}`, x]
   }),
+  // Multiplier par 11, 12 et 13 : 11 × 200 ; 17 × 12 ; 12 × 150 ; 30 × 13 ; 11 × 1 002 ; 400 × 11 ; 13 × 500 ; 80 × 12
+  produitAstucieux('fois-11-centaines', '11 fois des centaines', () => [11, 100 * ent(2, 9)]),
+  produitAstucieux('fois-12', 'Un nombre de deux chiffres fois 12', () => [ent(13, 25), 12]),
+  produitAstucieux('fois-12-cinquantaines', '12 fois 150, 250…', () => [12, 50 * choix([3, 5, 7, 9, 11, 13])]),
+  produitAstucieux('fois-13-dizaines', 'Des dizaines fois 13', () => [10 * ent(2, 9), 13]),
+  produitAstucieux('fois-11-mille', '11 fois un peu plus que 1 000', () => [11, 1000 + ent(1, 9)]),
+  produitAstucieux('fois-11-centaines-d-abord', 'Des centaines fois 11', () => [100 * ent(2, 9), 11]),
+  produitAstucieux('fois-13-centaines', '13 fois des centaines', () => [13, 100 * ent(2, 7)]),
+  produitAstucieux('fois-12-dizaines', 'Des dizaines fois 12', () => [10 * ent(3, 9), 12]),
+  // Multiplier par 9, 19 et 29 : 9 × 150 ; 10 × 301 ; 9 × 34 ; 600 × 19 ; 19 × 300 ; 21 × 9 ; 6 × 29 ; 29 × 40
+  produitAstucieux('fois-9-cinquantaines', '9 fois 150, 250…', () => [9, 50 * choix([3, 5, 7, 9, 11, 13])]),
+  produitAstucieux('fois-10-centaines', '10 fois un peu plus que des centaines', () => [10, 100 * ent(2, 9) + ent(1, 9)]),
+  produitAstucieux('fois-9', '9 fois un nombre de deux chiffres', () => [9, 10 * ent(2, 6) + ent(1, 6)]),
+  produitAstucieux('fois-19-centaines-d-abord', 'Des centaines fois 19', () => [100 * ent(2, 9), 19]),
+  produitAstucieux('fois-19-centaines', '19 fois des centaines', () => [19, 100 * ent(2, 9)]),
+  produitAstucieux('fois-9-d-abord', 'Un nombre de deux chiffres fois 9', () => [10 * ent(2, 9) + ent(1, 2), 9]),
+  produitAstucieux('fois-29', 'Un petit nombre fois 29', () => [ent(3, 9), 29]),
+  produitAstucieux('fois-29-dizaines', '29 fois des dizaines', () => [29, 10 * ent(2, 9)]),
 ]

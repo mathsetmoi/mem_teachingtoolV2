@@ -26,7 +26,7 @@ describe('les expressions de 5e', () => {
     expect(sous('Connaitre et utiliser les priorités')).toEqual(expect.arrayContaining(['priorites', ...ids(/^((sans|avec)-parentheses|parentheses-ou-non)-/)]))
     expect(sous('Traduire un problème')).toEqual(expect.arrayContaining(['programme-calcul', ...ids(/^succession-/)]))
     expect(sous('Connaitre et utiliser la distributivité')).toEqual(expect.arrayContaining(['distributivite-numerique', ...ids(/^distributivite-/)]))
-    expect([/^nature-/, /parentheses-/, /^succession-/, /^distributivite-/].map(r => ids(r).length)).toEqual([4, 20, 2, 12])
+    expect([/^nature-/, /parentheses-/, /^succession-/, /^distributivite-/].map(r => ids(r).length)).toEqual([4, 20, 2, 28])
     expect(new Set(AUTOMATISMES_5E.map(a => a.id)).size).toBe(AUTOMATISMES_5E.length)
   })
 

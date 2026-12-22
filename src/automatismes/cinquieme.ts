@@ -6,6 +6,7 @@
 // l'ensemble.
 // =============================================================
 import * as F from '../figures'
+import { CALCUL_LITTERAL_5E } from './calcul-litteral-cinquieme'
 import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
 import { EXPRESSIONS_5E } from './expressions-cinquieme'
@@ -1826,5 +1827,7 @@ AUTOMATISMES_5E.push(...EXPRESSIONS_5E)
 AUTOMATISMES_5E.push(...FRACTIONS_ET_DIVISEURS_5E)
 // Les carrés et les cubes, aires et volumes, deux droites sécantes, la demi-droite graduée
 AUTOMATISMES_5E.push(...PUISSANCES_ET_FIGURES_5E)
+// Substituer, tester une égalité, développer, réduire, résoudre, une formule de tableur
+AUTOMATISMES_5E.push(...CALCUL_LITTERAL_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)
