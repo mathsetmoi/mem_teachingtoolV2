@@ -1,10 +1,10 @@
 // =============================================================
 // LES FRACTIONS ET LES DIVISEURS (5e)
 // Des questions choisies par le professeur dans un manuel : les critères de
-// divisibilité, comparer deux fractions, le nombre quotient, additionner et
-// soustraire des fractions, diviser par un nombre décimal. Une question du
-// manuel = un exercice, qui en garde la forme ; les nombres changent à
-// chaque tirage.
+// divisibilité, la division euclidienne, comparer deux fractions, le nombre
+// quotient, additionner et soustraire des fractions, prendre la fraction d'un
+// nombre, diviser par un nombre décimal. Une question du manuel = un
+// exercice, qui en garde la forme ; les nombres changent à chaque tirage.
 //
 // La divisibilité et la comparaison sont voulues à deux endroits : dans la
 // liste officielle des automatismes (OFFI) et sous un objectif
@@ -53,6 +53,47 @@ const DIVISIBILITE: Modele[] = [
   ['divisible-2-3', 'Divisible par 2 et 3', divisible(() => { let n: number; do { n = 6 * ent(17, 160) } while (n % 9 === 0 || n % 5 === 0); return n })],
   ['divisible-tous', 'Divisible par 2, 3, 5, 9 et 10', divisible(() => 90 * ent(2, 30))],
   ['divisible-5', 'Divisible par 5 seulement', divisible(() => { let n: number; do { n = 5 * (2 * ent(10, 99) + 1) } while (n % 3 === 0); return n })],
+]
+
+// ---------- Lire une division euclidienne ----------
+/** L'égalité a = b × q + r, écrite dans l'ordre du manuel. Le reste n'est
+ *  jamais plus petit que l'autre facteur (sauf s'ils sont égaux) : une seule
+ *  division est donc possible. */
+const lireDivision = (tirer: () => { diviseur: number; quotient: number; reste: number; quotientDAbord?: boolean }) => (): Question => {
+  const { diviseur, quotient, reste, quotientDAbord } = tirer(), a = diviseur * quotient + reste
+  const produit = quotientDAbord ? `${quotient} \\times ${diviseur}` : `${diviseur} \\times ${quotient}`
+  return {
+    enonce: `L'égalité $${a} = ${produit} + ${reste}$ traduit une division euclidienne. Laquelle ? Donner son quotient et son reste.`,
+    reponse: mot(`$${a}$ divisé par $${diviseur}$ : quotient $${quotient}$, reste $${reste}$`),
+  }
+}
+// 19 = 5 × 3 + 4 ; 29 = 2 × 11 + 7 ; 145 = 12 × 12 + 1 ; 70 = 9 × 7 + 7
+const DIVISIONS_EUCLIDIENNES: Modele[] = [
+  ['euclidienne-diviseur-premier', 'Lire une division euclidienne, le diviseur écrit en premier', lireDivision(() => { const quotient = ent(2, 5), diviseur = ent(quotient + 2, 9); return { diviseur, quotient, reste: ent(quotient + 1, diviseur - 1) } })],
+  ['euclidienne-quotient-premier', 'Lire une division euclidienne, le quotient écrit en premier', lireDivision(() => { const quotient = ent(2, 5), diviseur = ent(8, 15); return { diviseur, quotient, reste: ent(quotient + 1, diviseur - 1), quotientDAbord: true } })],
+  ['euclidienne-facteurs-egaux', 'Lire une division euclidienne, le quotient égal au diviseur', lireDivision(() => { const c = ent(5, 12); return { diviseur: c, quotient: c, reste: ent(1, c - 1) } })],
+  ['euclidienne-reste-quotient', 'Lire une division euclidienne, le reste égal au quotient', lireDivision(() => { const quotient = ent(3, 8), diviseur = ent(quotient + 1, 9); return { diviseur, quotient, reste: quotient } })],
+]
+
+// ---------- Prendre la fraction d'un nombre ----------
+const prendre = (tirer: () => { fraction: string; n: number; d: number; nombre: number }) => (): Question => {
+  const { fraction: f, n, d, nombre } = tirer()
+  return {
+    enonce: `Écrire le calcul, puis donner le résultat : ${f} de $${nombre}$.`,
+    reponse: `${nombre} \\div ${d}${n > 1 ? ` \\times ${n}` : ''} = ${nb(nombre / d * n)}`,
+  }
+}
+const PLUSIEURS_PARTS: [string, number, number][] = [
+  ['les deux tiers', 2, 3], ['les trois quarts', 3, 4], ['les deux cinquièmes', 2, 5], ['les trois cinquièmes', 3, 5],
+  ['les quatre cinquièmes', 4, 5], ['les cinq sixièmes', 5, 6], ['les trois dixièmes', 3, 10],
+]
+// La moitié de 18 ; le tiers de 24 ; le cinquième de 135 ; le dixième de 360 ; les cinq sixièmes de 12
+const PARTS: Modele[] = [
+  ['part-moitie', 'La moitié d’un nombre', prendre(() => ({ fraction: 'la moitié', n: 1, d: 2, nombre: 2 * ent(6, 49) }))],
+  ['part-tiers', 'Le tiers d’un nombre', prendre(() => ({ fraction: 'le tiers', n: 1, d: 3, nombre: 3 * ent(3, 12) }))],
+  ['part-cinquieme', 'Le cinquième d’un nombre', prendre(() => ({ fraction: 'le cinquième', n: 1, d: 5, nombre: 5 * ent(11, 30) }))],
+  ['part-dixieme', 'Le dixième d’un nombre', prendre(() => ({ fraction: 'le dixième', n: 1, d: 10, nombre: 10 * ent(11, 99) }))],
+  ['part-plusieurs', 'Plusieurs parts d’un nombre', prendre(() => { const [f, n, d] = choix(PLUSIEURS_PARTS); return { fraction: f, n, d, nombre: d * ent(2, 9) } })],
 ]
 
 // ---------- Comparer deux fractions ----------
@@ -141,6 +182,8 @@ const RATIONNELS = 'Nombres rationnels', OPERATIONS = 'Opérations'
 export const FRACTIONS_ET_DIVISEURS_5E: Automatisme[] = [
   ...offi(OPERATIONS, 0, 'Mobiliser les critères de divisibilité par 2, 5 et 10 ; connaître ceux par 3 et par 9.', DIVISIBILITE),
   ...obj(OPERATIONS, 9, 'Connaitre les critères de divisibilité par 3 et par 9.', DIVISIBILITE, '-obj'),
+  ...offi(OPERATIONS, 1, 'Déterminer le quotient et le reste dans une division euclidienne : 17 = 3 × 5 + 2.', DIVISIONS_EUCLIDIENNES),
+  ...offi(RATIONNELS, 8, 'Prendre une fraction simple d’un nombre : le tiers de 18, le quart de 12.', PARTS),
   ...offi(RATIONNELS, 5, 'Comparer deux fractions.', COMPARAISONS),
   ...obj(RATIONNELS, 0, 'Comparer des fractions.', COMPARAISONS, '-obj'),
   ...offi(RATIONNELS, 2, 'Faire vivre le nombre quotient en complétant des multiplications à trou : 3 × … = 7.', QUOTIENTS),

@@ -72,6 +72,20 @@ export const EXPRESSIONS_5E: Automatisme[] = [
     do { dixiemes = moitie + ent(2, 40) } while (dixiemes % 5 === 0)
     return [`${nb(dixiemes / 10)} - ${n} \\div 2`, (dixiemes - moitie) / 10]
   }),
+  // 33 − 4 × 7 + 2 × 8 ; 4,3 + 2,5 × 4 − 0,4 ; 18 − 56 ÷ 8 × 2
+  enchainement('sans-parentheses-moins-plus', 'Soustraire un produit, puis en ajouter un', () => {
+    const b = ent(2, 6), c = ent(3, 8), d = ent(2, 5), e = ent(2, 9), reste = ent(2, 15)
+    return [`${reste + b * c} - ${b} \\times ${c} + ${d} \\times ${e}`, reste + d * e]
+  }),
+  enchainement('sans-parentheses-decimaux', 'Un produit entre deux décimaux', () => {
+    const [x, k] = choix([[2.5, 4], [1.5, 4], [2.5, 2], [1.5, 2], [3.5, 2], [0.5, 8]])
+    const retire = ent(1, 8), a = 10 * ent(1, 9) + ent(retire + 1, 9)
+    return [`${nb(a / 10)} + ${nb(x)} \\times ${k} - ${nb(retire / 10)}`, (a - retire) / 10 + x * k]
+  }),
+  enchainement('sans-parentheses-gauche-droite', 'Diviser puis multiplier, de gauche à droite', () => {
+    const b = ent(3, 9), q = ent(3, 9), c = ent(2, 3), reste = ent(1, 12)
+    return [`${reste + q * c} - ${b * q} \\div ${b} \\times ${c}`, reste]
+  }),
 
   // Avec parenthèses : (14 + 11) × 2 ; (62 − 12) ÷ 5 ; (300 + 2 × 50) × 4 ; (3,3 + 3,7) × (15 − 5)
   enchainement('avec-parentheses-somme', 'Une somme, puis un produit', () => {

@@ -17,6 +17,7 @@ const ITEREE = 'La multiplication comme addition itérée : 3 + 3 + 3 + 3 = 4 ×
 /** Un entier de deux chiffres qui ne finit pas par 0 : ses dixièmes ou
  *  ses millièmes gardent ainsi tous leurs chiffres */
 const deuxChiffres = () => 10 * ent(1, 9) + ent(1, 9)
+const troisChiffres = () => 100 * ent(1, 9) + 10 * ent(0, 9) + ent(1, 9)
 
 /** Une table par question : celle de 4, de 5, de 8, de 2, de 9 et de 6.
  *  Le professeur les veut dans deux domaines, d'où le préfixe de l'id. */
@@ -58,6 +59,11 @@ export const CALCULS_DE_BASE_5E: Automatisme[] = [
   parDix('centiemes-fois-10', 'Multiplier des centièmes par 10', '×', 10, () => ent(1, 9) / 100),
   parDix('dixiemes-divise-10', 'Diviser par 10 un nombre à une décimale', '÷', 10, () => deuxChiffres() / 10),
   parDix('milliemes-fois-1000', 'Multiplier des millièmes par 1 000', '×', 1000, () => deuxChiffres() / 1000),
+  // 5,42 × 100 ; 5,24 ÷ 10 ; 618 ÷ 100 ; 3,97 × 10
+  parDix('deux-decimales-fois-100', 'Multiplier par 100 un nombre à deux décimales', '×', 100, () => troisChiffres() / 100),
+  parDix('deux-decimales-divise-10', 'Diviser par 10 un nombre à deux décimales', '÷', 10, () => troisChiffres() / 100),
+  parDix('centaines-divise-100', 'Diviser par 100 un entier de trois chiffres', '÷', 100, troisChiffres),
+  parDix('deux-decimales-fois-10', 'Multiplier par 10 un nombre à deux décimales', '×', 10, () => troisChiffres() / 100),
   // 0,8 × 4 ; 6 × 0,07 ; 20 × 0,05 ; 0,9 × 0,8
   produit('produit-dixiemes-entier', 'Des dixièmes fois un entier', 0.1, 1),
   produit('produit-entier-centiemes', 'Un entier fois des centièmes', 1, 0.01),

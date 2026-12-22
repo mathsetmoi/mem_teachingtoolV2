@@ -39,6 +39,8 @@ describe('les fractions et les diviseurs de 5e', () => {
     contient(ligne('Nombres rationnels', 'Faire vivre la notion de nombre quotient'), /^quotient-/, 4)
     contient(ligne('Nombres rationnels', 'Addition et soustraction'), /^somme-(meme|denominateur-)/, 2)
     contient(ligne('obj:Nombres rationnels', 'Additionner et soustraire'), /^(difference-|somme-denominateurs)/, 4)
+    contient(ligne('Opérations', 'Déterminer le quotient'), /^euclidienne-/, 4)
+    contient(ligne('Nombres rationnels', 'Prendre une fraction simple'), /^part-/, 5)
     contient(ligne('obj:Opérations', 'Diviser par un nombre décimal'), /^diviser-/, 6)
     expect(new Set(AUTOMATISMES_5E.map(a => a.id)).size).toBe(AUTOMATISMES_5E.length)
   })
@@ -48,6 +50,26 @@ describe('les fractions et les diviseurs de 5e', () => {
       const n = Number(/le nombre \$(.*?)\$/.exec(q.enonce)![1].replace('\\,', ''))
       const dits = [...q.reponse.matchAll(/\$(\d+)\$/g)].map(m => Number(m[1]))
       expect(dits, q.enonce).toEqual([2, 3, 5, 9, 10].filter(d => n % d === 0))
+    })
+  })
+
+  it('la division euclidienne à lire : juste, et la seule possible', () => {
+    chaque(/^euclidienne-/, q => {
+      const [, a, x, y, r] = /\$(\d+) = (\d+) \\times (\d+) \+ (\d+)\$/.exec(q.enonce)!.map(Number)
+      const [, a2, b, quotient, reste] = /^§\$(\d+)\$ divisé par \$(\d+)\$ : quotient \$(\d+)\$, reste \$(\d+)\$$/.exec(q.reponse)!.map(Number)
+      expect([a2, reste, b * quotient], q.enonce).toEqual([a, r, x * y])
+      expect(a).toBe(b * quotient + reste)
+      // Les diviseurs possibles sont les facteurs plus grands que le reste
+      expect([...new Set([x, y].filter(f => f > r))], q.enonce).toEqual([b])
+    })
+  })
+
+  it('la fraction d\'un nombre : le calcul écrit donne le résultat, un entier', () => {
+    chaque(/^part-/, q => {
+      const [calcul, resultat] = q.reponse.split(' = ')
+      expect(valeur(calcul), q.enonce).toBe(Number(resultat))
+      expect(Number.isInteger(Number(resultat)), q.enonce).toBe(true)
+      expect(q.enonce).toContain(`$${calcul.split(' ')[0]}$`)
     })
   })
 

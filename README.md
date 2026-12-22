@@ -1078,19 +1078,21 @@ page derrière reste vide. On y choisit :
   `src/automatismes/calculs-de-base.ts`), choisis par le professeur dans un
   manuel, une question du manuel par exercice, avec des nombres qui changent :
   en 5e, six tables (4, 5, 8, 2, 9, 6) dans Nombres rationnels et dans
-  Puissances, six « multiplier ou diviser par 10, 100, 1 000 » et quatre
+  Puissances, dix « multiplier ou diviser par 10, 100, 1 000 » et quatre
   produits en lien avec les tables dans Opérations ; en 4e, trois additions
   répétées (3 + 3 + 3 + 3 + 3 = … × …, 3 × 1/2 = … + … + …,
   1/4 + 1/4 + 1/4 + 1/4 = … × …). Du même manuel, sous les objectifs
   d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
   nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
-  parenthèses (8, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
+  parenthèses (11, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
   un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Puis
   (`src/automatismes/fractions-et-diviseurs-cinquieme.ts`) : la divisibilité
   par 2, 3, 5, 9 et 10 (4, dans OFFI et dans OBJ10 d'Opérations), « Comparer
   les fractions … et … » (4, dans OFFI et dans OBJ1 de Nombres rationnels),
   le nombre quotient (4, OFFI), additionner et soustraire des fractions (2
-  dans OFFI, 4 dans OBJ2) et diviser par un décimal (OBJ3 d'Opérations, 6).
+  dans OFFI, 4 dans OBJ2), diviser par un décimal (OBJ3 d'Opérations, 6), lire
+  une division euclidienne dans une égalité (4, OFFI) et prendre la fraction
+  d'un nombre dite en mots (5, OFFI).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

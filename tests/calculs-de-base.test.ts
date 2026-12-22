@@ -13,7 +13,7 @@ describe('les calculs de base', () => {
   it('chaque question est dans sa ligne du programme', () => {
     for (const [theme, p] of [['Nombres rationnels', 'table-rationnels'], ['Puissances', 'table-puissances']])
       expect(ligne(AUTOMATISMES_5E, theme, 0)).toEqual(expect.arrayContaining([4, 5, 8, 2, 9, 6].map(a => `${p}-${a}`)))
-    expect(ligne(AUTOMATISMES_5E, 'Opérations', 4)).toEqual(expect.arrayContaining(['entier-divise-100', 'dixiemes-fois-100', 'dixiemes-divise-1000', 'centiemes-fois-10', 'dixiemes-divise-10', 'milliemes-fois-1000']))
+    expect(ligne(AUTOMATISMES_5E, 'Opérations', 4)).toEqual(expect.arrayContaining(['entier-divise-100', 'dixiemes-fois-100', 'dixiemes-divise-1000', 'centiemes-fois-10', 'dixiemes-divise-10', 'milliemes-fois-1000', 'deux-decimales-fois-100', 'deux-decimales-divise-10', 'centaines-divise-100', 'deux-decimales-fois-10']))
     expect(ligne(AUTOMATISMES_5E, 'Opérations', 3)).toEqual(expect.arrayContaining(['produit-dixiemes-entier', 'produit-entier-centiemes', 'produit-dizaines-centiemes', 'produit-dixiemes-dixiemes']))
     expect(ligne(AUTOMATISMES_4E, 'Opérations sur les nombres relatifs', 5)).toEqual(expect.arrayContaining(['4e-addition-repetee-entiers', '4e-produit-en-addition', '4e-addition-repetee-fractions']))
   })
@@ -23,7 +23,7 @@ describe('les calculs de base', () => {
   })
 
   it('en 5e, le résultat écrit est le bon, et les nombres changent', () => {
-    expect(CALCULS_DE_BASE_5E.length).toBe(22)
+    expect(CALCULS_DE_BASE_5E.length).toBe(26)
     for (const a of CALCULS_DE_BASE_5E) {
       const vus = new Set<string>()
       for (let k = 0; k < 60; k++) {
