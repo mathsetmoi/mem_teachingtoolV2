@@ -1073,7 +1073,15 @@ page derrière reste vide. On y choisit :
   droite des milieux, volume du cône, moyenne pondérée, probabilités,
   pourcentage d'évolution…), et 79 notions de cours. Chacun porte la phrase
   du programme qu'il travaille (champ `programme`), comme au brevet : elle
-  s'écrit à la correction, en petit et en bleu, sous la réponse. Ceux de
+  s'écrit à la correction, en petit et en bleu, sous la réponse.
+  S'y ajoutent les **calculs de base** (22 décembre 2026,
+  `src/automatismes/calculs-de-base.ts`), choisis par le professeur dans un
+  manuel, une question du manuel par exercice, avec des nombres qui changent :
+  en 5e, six tables (4, 5, 8, 2, 9, 6) dans Nombres rationnels et dans
+  Puissances, six « multiplier ou diviser par 10, 100, 1 000 » et quatre
+  produits en lien avec les tables dans Opérations ; en 4e, trois additions
+  répétées (3 + 3 + 3 + 3 + 3 = … × …, 3 × 1/2 = … + … + …,
+  1/4 + 1/4 + 1/4 + 1/4 = … × …). Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
   cours rangées par compétence, depuis la revue du 22 novembre décrite plus

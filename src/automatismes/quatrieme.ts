@@ -5,6 +5,7 @@
 // ../automatismes.ts pour l'ensemble.
 // =============================================================
 import * as F from '../figures'
+import { ADDITIONS_REPETEES_4E } from './calculs-de-base'
 import type { Automatisme, Facon, QuestionCours } from './outils'
 import { OBJETS, TRIANGLES, ang, arrondi, choix, cm2, cm3, coord, deuxPts, ent, frac, grandNb, irreductible, lettre, melange, mille, mot, nb, notions, pgcd, piFois, pt, pts, quad, rel, relNonNul, seul, tableau, tri, unTrou, une, unite } from './outils'
 
@@ -128,8 +129,9 @@ export const AUTOMATISMES_4E: Automatisme[] = [
       return unTrou('', [[`$${somme} = \\ldots \\times ${b}$`, nb(n)], [`$${somme} = ${n} \\times \\ldots$`, nb(b)]])
     },
   },
+  ...ADDITIONS_REPETEES_4E,
   {
-    id: '4e-produit-relatifs', theme: 'Opérations sur les nombres relatifs', titre: 'Multiplier et diviser des relatifs',
+    id: '4e-produit-relatifs',theme: 'Opérations sur les nombres relatifs', titre: 'Multiplier et diviser des relatifs',
     programme: 'Multiplier et diviser deux nombres relatifs.', application: true,
     generer() {
       const a = relNonNul(2, 9), b = relNonNul(2, 9)
