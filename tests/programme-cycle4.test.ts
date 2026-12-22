@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import katex from 'katex'
 import { NIVEAUX } from '../src/automatismes'
+import { EXPRESSIONS_5E } from '../src/automatismes/expressions-cinquieme'
 import { exemplesDe, texteEnLatex, themeDuFlash } from '../src/catalogue-college'
 import { NIVEAUX_COLLEGE, PROGRAMME_CYCLE4 } from '../src/programme-cycle4'
 
@@ -47,7 +48,8 @@ describe('Le programme du cycle 4', () => {
       for (const id of o.exemples ?? []) { expect(ids.has(id), id).toBe(true); ranges.add(id) }
       expect(exemplesDe({ niveau: n, t: i, d: j, sorte: 'o', k }).length).toBe(o.exemples?.length ?? 0)
     })))
-    const applications = NIVEAUX.filter(n => n.id === '5e' || n.id === '4e').flatMap(n => n.automatismes).filter(a => a.application && !a.id.startsWith('ancien-') && a.id !== 'symetrie-type-centrale').map(a => a.id)
+    // Hors du Catalogue : les expressions choisies dans un manuel, rangées à part sous leur objectif (tests/expressions-cinquieme.test.ts)
+    const applications = NIVEAUX.filter(n => n.id === '5e' || n.id === '4e').flatMap(n => n.automatismes).filter(a => a.application && !a.id.startsWith('ancien-') && a.id !== 'symetrie-type-centrale' && !EXPRESSIONS_5E.includes(a)).map(a => a.id)
     expect(applications.filter(id => !ranges.has(id))).toEqual([])
     expect(ranges.size).toBe(69)
   })

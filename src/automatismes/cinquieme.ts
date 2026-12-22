@@ -8,6 +8,7 @@
 import * as F from '../figures'
 import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
+import { EXPRESSIONS_5E } from './expressions-cinquieme'
 import { rangerSousObjectif } from '../objectifs-flash'
 import type { Automatisme, Question, QuestionCours } from './outils'
 import { OBJETS, aTrou, ang, arrondi, choix, cm2, cm3, coord, deg, deuxPts, ent, frac, empilementAuHasard, grandNb, irreductible, melange, mille, mot, nb, notions, pgcd, piFois, pt, pts, quad, rel, relNonNul, seul, tableau, terme, tri, unTrou, une, unite } from './outils'
@@ -1817,5 +1818,7 @@ export const COURS_5E: QuestionCours[] = RANGEMENT.cours
 AUTOMATISMES_5E.push(...RANGEMENT.exercices)
 // Les tables, × et ÷ par 10, 100 ou 1 000, les produits en lien avec les tables
 AUTOMATISMES_5E.push(...CALCULS_DE_BASE_5E)
+// La nature d'une expression, les enchaînements, la distributivité (objectifs d'Opérations)
+AUTOMATISMES_5E.push(...EXPRESSIONS_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)

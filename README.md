@@ -1081,7 +1081,11 @@ page derrière reste vide. On y choisit :
   Puissances, six « multiplier ou diviser par 10, 100, 1 000 » et quatre
   produits en lien avec les tables dans Opérations ; en 4e, trois additions
   répétées (3 + 3 + 3 + 3 + 3 = … × …, 3 × 1/2 = … + … + …,
-  1/4 + 1/4 + 1/4 + 1/4 = … × …). Ceux de
+  1/4 + 1/4 + 1/4 + 1/4 = … × …). Du même manuel, sous les objectifs
+  d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
+  nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
+  parenthèses (8, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
+  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
   cours rangées par compétence, depuis la revue du 22 novembre décrite plus
