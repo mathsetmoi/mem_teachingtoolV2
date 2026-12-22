@@ -14,8 +14,11 @@ import { PROGRAMME_CYCLE4 } from '../src/programme-cycle4'
 import { automatismesChoisis, coursChoisis, lireReglages, REGLAGES_PAR_DEFAUT } from '../src/flash'
 import { caseOpposee, estPatronDeCube, hexomino } from '../src/figures'
 import { EXPRESSIONS_5E } from '../src/automatismes/expressions-cinquieme'
+import { FRACTIONS_ET_DIVISEURS_5E } from '../src/automatismes/fractions-et-diviseurs-cinquieme'
 import { PHRASES_DU_PROFESSEUR_3E } from '../src/automatismes/troisieme-competences'
 
+/** Les applications choisies dans un manuel par le professeur (22 décembre 2026), rangées hors du Catalogue */
+const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E].filter(a => a.application)
 const duTheme = (t: string) => AUTOMATISMES_5E.filter(a => a.theme === t)
 const coursDu = (t: string) => COURS_5E.filter(c => c.theme === t)
 
@@ -812,8 +815,7 @@ describe('la liste des objectifs d\'apprentissage en 5e', () => {
   it('chaque exercice d\'application de 5e est rangé sous un objectif qui existe', () => {
     // « Quel type de symétrie ? » (centrale) est rangé sous son objectif à part, hors du Catalogue
     const appli = cinq.automatismes.filter(a => a.application && !a.id.startsWith('ancien-') && a.id !== 'symetrie-type-centrale')
-    // Les 42 du Catalogue, et les expressions choisies dans un manuel (22 décembre 2026)
-    expect(appli.length).toBe(42 + EXPRESSIONS_5E.length)
+    expect(appli.length).toBe(42 + DU_MANUEL.length)
     for (const a of appli) {
       const o = objectifsDeExercice('5e', a.id)
       expect(o, a.id).toBeTruthy()
@@ -825,7 +827,7 @@ describe('la liste des objectifs d\'apprentissage en 5e', () => {
 
   it('un domaine d\'objectifs coché pose ses exercices d\'application, et eux seuls', () => {
     const ids = automatismesChoisis(reglage(['5e/obj:Opérations'])).map(a => a.id).filter(id => !id.startsWith('ancien-')).sort()
-    expect(ids).toEqual(['distributivite-numerique', 'diviser-decimal', 'multiples-diviseurs', 'priorites', 'programme-calcul', ...EXPRESSIONS_5E.map(a => a.id)].sort())
+    expect(ids).toEqual(['distributivite-numerique', 'diviser-decimal', 'multiples-diviseurs', 'priorites', 'programme-calcul', ...DU_MANUEL.filter(a => a.theme === 'Opérations').map(a => a.id)].sort())
     expect(automatismesChoisis(reglage(['5e/Opérations'])).some(a => a.application)).toBe(false)
   })
 

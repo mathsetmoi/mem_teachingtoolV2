@@ -1085,7 +1085,13 @@ page derrière reste vide. On y choisit :
   d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
   nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
   parenthèses (8, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
-  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Ceux de
+  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Puis
+  (`src/automatismes/fractions-et-diviseurs-cinquieme.ts`) : la divisibilité
+  par 2, 3, 5, 9 et 10 (4, dans OFFI et dans OBJ10 d'Opérations), « Comparer
+  les fractions … et … » (4, dans OFFI et dans OBJ1 de Nombres rationnels),
+  le nombre quotient (4, OFFI), additionner et soustraire des fractions (2
+  dans OFFI, 4 dans OBJ2) et diviser par un décimal (OBJ3 d'Opérations, 6).
+  Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
   cours rangées par compétence, depuis la revue du 22 novembre décrite plus
