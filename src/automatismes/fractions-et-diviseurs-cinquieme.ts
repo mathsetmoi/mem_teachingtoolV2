@@ -16,7 +16,7 @@ import type { Automatisme, Question } from './outils'
 import { choix, ent, etL, frac, grandNb, irreductible, mot, nb, pgcd } from './outils'
 
 /** Deux nombres premiers entre eux, tirés jusqu'à ce que la condition soit remplie */
-function fraction(n: [number, number], d: [number, number], garder: (n: number, d: number) => boolean = () => true): [number, number] {
+export function fraction(n: [number, number], d: [number, number], garder: (n: number, d: number) => boolean = () => true): [number, number] {
   for (;;) {
     const a = ent(...n), b = ent(...d)
     if (pgcd(a, b) === 1 && garder(a, b)) return [a, b]
@@ -83,8 +83,8 @@ const PARTS: Modele[] = [
 ]
 
 // ---------- Comparer deux fractions ----------
-type Fraction = [number, number]
-const comparer = (tirer: () => [Fraction, Fraction]) => (): Question => {
+export type Fraction = [number, number]
+export const comparer = (tirer: () => [Fraction, Fraction]) => (): Question => {
   const [p, q] = Math.random() < 0.5 ? tirer() : tirer().reverse() as [Fraction, Fraction]
   const ecart = p[0] * q[1] - q[0] * p[1], a = frac(...p), b = frac(...q)
   return { enonce: `Comparer les fractions $${a}$ et $${b}$.`, reponse: `${a} ${ecart < 0 ? '<' : ecart > 0 ? '>' : '='} ${b}` }

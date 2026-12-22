@@ -17,10 +17,11 @@ import { CALCUL_LITTERAL_5E } from '../src/automatismes/calcul-litteral-cinquiem
 import { EXPRESSIONS_5E } from '../src/automatismes/expressions-cinquieme'
 import { FRACTIONS_ET_DIVISEURS_5E } from '../src/automatismes/fractions-et-diviseurs-cinquieme'
 import { PUISSANCES_ET_FIGURES_5E } from '../src/automatismes/puissances-et-figures-cinquieme'
+import { RELATIFS_ET_FRACTIONS_5E } from '../src/automatismes/relatifs-et-fractions-cinquieme'
 import { PHRASES_DU_PROFESSEUR_3E } from '../src/automatismes/troisieme-competences'
 
 /** Les applications choisies dans un manuel par le professeur (22 décembre 2026), rangées hors du Catalogue */
-const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E].filter(a => a.application)
+const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E, ...RELATIFS_ET_FRACTIONS_5E].filter(a => a.application)
 const duTheme = (t: string) => AUTOMATISMES_5E.filter(a => a.theme === t)
 const coursDu = (t: string) => COURS_5E.filter(c => c.theme === t)
 
@@ -211,7 +212,9 @@ describe('le réglage du flash', () => {
     a.competence = 0; b.competence = 1
     try {
       const r = { ...REGLAGES_PAR_DEFAUT, themes: ['5e/Nombres relatifs'], competences: ['5e/Nombres relatifs/1'] }
-      expect(automatismesChoisis(r).map(x => x.id)).toEqual([b.id])
+      const deux = automatismesChoisis(r)
+      expect(deux).toContain(b)
+      expect(deux.every(x => x.theme === 'Nombres relatifs' && x.competence === 1)).toBe(true)
       // Aucune compétence nommée : le domaine entier (un réglage d'avant)
       expect(automatismesChoisis({ ...r, competences: [] }).map(x => x.id)).toEqual(expect.arrayContaining([a.id, b.id]))
     } finally { a.competence = avant[0]; b.competence = avant[1] }

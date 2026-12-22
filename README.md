@@ -1109,7 +1109,14 @@ page derrière reste vide. On y choisit :
   chaque membre), développer (8, OBJ5), réduire (5, OBJ6), une formule de
   tableur à étirer (2, OBJ9), résoudre ax = c et x + b = c (8, OBJ12) ; dans
   Puissances, substituer dans une expression avec une puissance (4, OBJ6) ;
-  dans Nombres rationnels, le nombre quotient (8, OFFI).
+  dans Nombres rationnels, le nombre quotient (8, OFFI). Et
+  (`src/automatismes/relatifs-et-fractions-cinquieme.ts`, 56 exercices pour
+  52 questions) : dans Nombres relatifs, « …, c'est 2 de moins que −5 » (4,
+  OBJ6 ; on cache un des deux nombres), additionner (4, OBJ7), soustraire (10,
+  OBJ9), enchaîner (4, OBJ12) et l'addition à trou (4, OFFI) ; dans Nombres
+  rationnels, l'écriture décimale (6), comparer (4, dans OFFI et dans OBJ1),
+  les fractions égales (4), la fraction d'un nombre (4) et la multiplication
+  à trou (4), en OFFI ; dans Puissances, les carrés (3, OBJ2, et 1, OBJ5).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

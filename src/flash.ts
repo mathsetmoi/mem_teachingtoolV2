@@ -280,9 +280,11 @@ function ouvrirBranche(branche: HTMLElement, ouvert: boolean) {
 const domainesCoches = (racine: ParentNode) => [...racine.querySelectorAll<HTMLInputElement>('.case-domaine')].filter(c => c.checked || c.indeterminate)
 
 /** Un texte avec des $…$ en LaTeX : le texte dans \text{}, les maths telles
- *  quelles (servi aussi au catalogue du collège) */
+ *  quelles (servi aussi au catalogue du collège). Des maths qui commencent par
+ *  un signe moins vont entre accolades : « Calculer : −18 + 50 » garde le
+ *  signe collé au nombre, au lieu d'une soustraction après le texte. */
 export function texteEnLatex(t: string): string {
-  return t.split('$').map((m, i) => i % 2 ? m : m ? `\\text{${m.replace(/[\\{}%&#_^~$]/g, c => c === '\\' ? '\\textbackslash{}' : c === '~' ? '\\textasciitilde{}' : c === '^' ? '\\textasciicircum{}' : '\\' + c)}}` : '').join('')
+  return t.split('$').map((m, i) => i % 2 ? (m.startsWith('-') ? `{${m}}` : m) : m ? `\\text{${m.replace(/[\\{}%&#_^~$]/g, c => c === '\\' ? '\\textbackslash{}' : c === '~' ? '\\textasciitilde{}' : c === '^' ? '\\textasciicircum{}' : '\\' + c)}}` : '').join('')
 }
 /** Une réponse en LaTeX : un texte (§…), ou déjà du LaTeX (entre
  *  accolades : « −3 » après une lettre garde le signe d'un nombre) */
