@@ -1139,6 +1139,14 @@ page derrière reste vide. On y choisit :
   OFFI ; la phrase ne cache que ce nom : « la droite (DM) est la … issue de
   D »), l'aire d'un triangle (4, OBJ4), une longueur ou un angle marqué « ? »
   à déduire (7, OFFI), la division euclidienne (6, Opérations OFFI).
+  Et `src/automatismes/statistiques-et-nombres-cinquieme.ts` (49 exercices pour
+  41 questions) : une fréquence qui tombe juste (2) et un effectif manquant
+  dans un tableau (3, Statistiques OBJ2), une moyenne (6, OBJ6), passer d'un
+  décimal à une fraction ou à un pourcentage (6) et comparer deux nombres
+  écrits autrement (4, Nombres rationnels OFFI), comparer deux fractions (4)
+  ou une fraction et un entier (4, OFFI et OBJ1), une fraction en entier plus
+  une fraction (4, OFFI), décomposer un entier en produit avec un seul trou
+  (4, Opérations OFFI), calculer avec des décimaux (4, OFFI et OBJ1).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
