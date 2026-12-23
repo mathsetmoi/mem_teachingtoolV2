@@ -87,11 +87,18 @@ describe('les statistiques et les écritures d’un nombre (5e)', () => {
   })
 
   it('les écritures d’un nombre sont égales, et les comparaisons sont justes', () => {
-    pour(/^formes-/, x => {
-      const v = [...maths(x.enonce)[0].split(' = ').filter(t => !t.includes('ldots')), ...x.reponse.split(' = ')].map(valeur)
+    const caches = new Set<string>()
+    pour(/^formes-/, (x, id) => {
+      // Un seul trou ; une fois rempli, toutes les écritures sont égales
+      const [e] = maths(x.enonce)
+      expect(e.split('\\ldots').length, x.enonce).toBe(2)
+      const v = e.replace('\\ldots', x.reponse.replace('\\,\\%', '')).split(' = ').map(valeur)
       expect(v.length).toBeGreaterThan(1)
       for (const y of v) expect(y, x.enonce).toBeCloseTo(v[0], 9)
+      caches.add(`${id} ${e.includes('\\frac{\\ldots') ? 'numérateur' : e.includes('}{\\ldots') ? 'dénominateur' : 'pourcentage'}`)
     })
+    // Le trou change de place : trois places pour cinq questions, une seule pour « 0,3 = … % »
+    expect(caches.size).toBe(16)
     pour(/^comparer-/, (x, id) => {
       const [a, b] = maths(x.enonce).map(valeur), signe = / ([<>=]) /.exec(x.reponse)![1]
       expect(signe, x.enonce).toBe(Math.abs(a - b) < 1e-9 ? '=' : a < b ? '<' : '>')

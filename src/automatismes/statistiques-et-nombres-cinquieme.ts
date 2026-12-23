@@ -71,20 +71,26 @@ const MANQUANTS: Modele[] = [
 ]
 
 // ---------- Décimal, fraction, pourcentage ----------
-const completer = (tirer: () => [string, string]) => (): Question => { const [e, reponse] = tirer(); return { enonce: `Compléter : $${e}$`, reponse } }
-const TROU = '\\ldots', TROU_FRACTION = '\\frac{\\ldots}{\\ldots}', TROU_POURCENT = '\\ldots\\,\\%'
-/** n/100, puis la fraction simplifiée quand il y en a une */
-const surCent = (n: number) => pgcd(n, 100) === 1 ? frac(n, 100) : `\\frac{${n}}{100} = ${irreductible(n, 100)}`
+const TROU = '\\ldots'
+/** Des écritures égales d'un même nombre, dont un pourcentage et une fraction ;
+ *  un seul trou (choix du professeur) : le numérateur, le dénominateur ou le
+ *  pourcentage. Les autres écritures suffisent à le trouver. */
+const formes = (tirer: () => { p: number; f: Fraction; ecrire: (pourcentage: string, fraction: string) => string[] }) => (): Question => {
+  const { p, f: [n, d], ecrire } = tirer(), cache = ent(0, 2), si = (k: number, t: string | number) => k === cache ? TROU : String(t)
+  const e = ecrire(`${si(0, nb(p))}\\,\\%`, `\\frac{${si(1, n)}}{${si(2, d)}}`)
+  return { enonce: `Compléter : $${e.join(' = ')}$`, reponse: [pourcent(p), nb(n), nb(d)][cache] }
+}
+const simplifiee = (n: number, d: number): Fraction => { const g = pgcd(n, d); return [n / g, d / g] }
 /** Un nombre de centièmes qui n'est pas un nombre de dixièmes */
 const centiemes = (min: number, max: number) => jusqua(() => ent(min, max), n => n % 10 > 0)
 // 23/50 = …% = 0,46 ; 7/20 = …% ; 0,86 = …% = …/… ; 0,3 = …% ; 2 = …% = …/… ; 7 % = …
 const FORMES: Modele[] = [
-  ['formes-cinquantiemes', 'Une fraction en pourcentage, avec son écriture décimale', completer(() => { const n = 2 * ent(1, 24) + 1; return [`${frac(n, 50)} = ${TROU_POURCENT} = ${nb(n / 50)}`, pourcent(2 * n)] })],
-  ['formes-vingtiemes', 'Une fraction en pourcentage', completer(() => { const [n, d] = fraction([1, 19], [20, 25], (x, y) => y === 20 || y === 25); return [`${frac(n, d)} = ${TROU_POURCENT}`, pourcent(100 * n / d)] })],
-  ['formes-decimal-tout', 'Un décimal en pourcentage et en fraction', completer(() => { const n = centiemes(11, 99); return [`${nb(n / 100)} = ${TROU_POURCENT} = ${TROU_FRACTION}`, `${pourcent(n)} = ${surCent(n)}`] })],
-  ['formes-dixiemes', 'Des dixièmes en pourcentage', completer(() => { const n = ent(1, 9); return [`${nb(n / 10)} = ${TROU_POURCENT}`, pourcent(10 * n)] })],
-  ['formes-entier', 'Un entier en pourcentage et en fraction', completer(() => { const n = ent(1, 9); return [`${n} = ${TROU_POURCENT} = ${TROU_FRACTION}`, `${pourcent(100 * n)} = \\frac{${100 * n}}{100}`] })],
-  ['formes-petit-pourcentage', 'Un petit pourcentage écrit autrement', completer(() => { const n = ent(1, 9); return [`${pourcent(n)} = ${TROU}`, `\\frac{${n}}{100} = ${nb(n / 100)}`] })],
+  ['formes-cinquantiemes', 'Une fraction, un pourcentage et un décimal', formes(() => { const n = 2 * ent(1, 24) + 1; return { p: 2 * n, f: [n, 50], ecrire: (p, f) => [f, p, nb(n / 50)] } })],
+  ['formes-vingtiemes', 'Une fraction et un pourcentage', formes(() => { const [n, d] = fraction([1, 24], [20, 25], (x, y) => x < y && (y === 20 || y === 25)); return { p: 100 * n / d, f: [n, d], ecrire: (p, f) => [f, p] } })],
+  ['formes-decimal-tout', 'Un décimal, un pourcentage et une fraction', formes(() => { const n = centiemes(11, 99); return { p: n, f: simplifiee(n, 100), ecrire: (p, f) => [nb(n / 100), p, f] } })],
+  ['formes-dixiemes', 'Des dixièmes en pourcentage', () => { const n = ent(1, 9); return { enonce: `Compléter : $${nb(n / 10)} = ${TROU}\\,\\%$`, reponse: pourcent(10 * n) } }],
+  ['formes-entier', 'Un entier, un pourcentage et une fraction', formes(() => { const n = ent(1, 9), d = choix([2, 3, 4, 5, 10, 100]); return { p: 100 * n, f: [n * d, d], ecrire: (p, f) => [nb(n), p, f] } })],
+  ['formes-petit-pourcentage', 'Un petit pourcentage, une fraction et un décimal', formes(() => { const n = ent(1, 9); return { p: n, f: [n, 100], ecrire: (p, f) => [p, f, nb(n / 100)] } })],
 ]
 
 // ---------- Comparer deux nombres écrits autrement ----------
