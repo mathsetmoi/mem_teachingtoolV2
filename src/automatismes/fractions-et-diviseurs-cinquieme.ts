@@ -116,7 +116,7 @@ const QUOTIENTS: Modele[] = [
 ]
 
 // ---------- Additionner et soustraire ----------
-const calculer = (signe: '+' | '-', tirer: () => [Fraction, Fraction]) => (): Question => {
+export const calculer = (signe: '+' | '-', tirer: () => [Fraction, Fraction]) => (): Question => {
   const [[a, b], [c, d]] = tirer()
   return { enonce: `Calculer et simplifier si possible : $${frac(a, b)} ${signe} ${frac(c, d)}$`, reponse: irreductible(signe === '+' ? a * d + c * b : a * d - c * b, b * d) }
 }

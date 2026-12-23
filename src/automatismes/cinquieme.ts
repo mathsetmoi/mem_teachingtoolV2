@@ -11,6 +11,7 @@ import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
 import { RELATIFS_ET_FRACTIONS_5E } from './relatifs-et-fractions-cinquieme'
 import { PROPORTIONNALITE_5E } from './proportionnalite-cinquieme'
+import { EXPRESSIONS_ET_PROBLEMES_5E } from './expressions-et-problemes-cinquieme'
 import { STATISTIQUES_ET_NOMBRES_5E } from './statistiques-et-nombres-cinquieme'
 import { TRIANGLES_5E } from './triangles-cinquieme'
 import { QUADRILATERES_5E } from './quadrilateres-cinquieme'
@@ -1847,5 +1848,7 @@ AUTOMATISMES_5E.push(...TRIANGLES_5E)
 AUTOMATISMES_5E.push(...STATISTIQUES_ET_NOMBRES_5E)
 // Quatrième proportionnelle, pourcentages, rapport, vitesse, échelle, tables, fraction d'heure
 AUTOMATISMES_5E.push(...PROPORTIONNALITE_5E)
+// Périmètre en fonction de x, trouver une formule de tableur, partager, encadrer, diviseurs
+AUTOMATISMES_5E.push(...EXPRESSIONS_ET_PROBLEMES_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)

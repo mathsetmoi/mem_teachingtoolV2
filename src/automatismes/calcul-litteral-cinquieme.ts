@@ -17,7 +17,7 @@ const quotient = (n: [number, number], d: [number, number]): [number, number] =>
 const LETTRES = ['x', 'a', 'y', 't']
 
 // ---------- Substituer ----------
-const substituer = (expression: string, valeurs: string, resultat: number): Question =>
+export const substituer = (expression: string, valeurs: string, resultat: number): Question =>
   ({ enonce: `Calculer $${expression}$ pour ${valeurs}.`, reponse: grandNb(resultat) })
 // 3x + 6 pour x = 5 ; 4x − 12 pour x = 10 ; (2a − 0,4) × (10a + 3) pour a = 1,7 ; 7x − 4y pour x = 8 et y = 11
 const SUBSTITUTIONS: Modele[] = [
