@@ -1149,8 +1149,9 @@ page derrière reste vide. On y choisit :
   (4, Opérations OFFI), calculer avec des décimaux (4, OFFI et OBJ1).
   Et `src/automatismes/proportionnalite-cinquieme.ts` (49 exercices pour 45
   questions) : une quatrième proportionnelle (4, Proportionnalité OFFI), le
-  rapport entre deux grandeurs (4), une distance avec une vitesse (3) et une
-  échelle (6, une question en mètres et une en kilomètres, OBJ4), un
+  rapport entre deux nombres (4, Nombres rationnels OFFI, multiplications à
+  trou), une distance avec une vitesse (3) et une échelle (6, une question en
+  mètres et une en kilomètres, OBJ4), un
   pourcentage d'un nombre (4, OBJ2, et 4 plus simples, Nombres rationnels
   OFFI), une fraction d'un nombre (4) ou d'une heure (4, Nombres rationnels
   OFFI), une fréquence en pourcentage (4, Statistiques OBJ2), les tables à un

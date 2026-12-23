@@ -22,6 +22,7 @@ describe('la proportionnalité (5e)', () => {
     const offi: [RegExp, number, string, number][] = [
       [/^prix-/, 4, 'Proportionnalité', 1], [/^(proportion|heure)-/, 8, 'Nombres rationnels', 8],
       [/^pourcentage-(dix|vingt|trente|des-centaines)$/, 4, 'Nombres rationnels', 9],
+      [/^rapport-/, 4, 'Nombres rationnels', 2],
       [/^table-incomplete-(?!puissances)/, 4, 'Nombres rationnels', 0], [/^table-incomplete-puissances-/, 4, 'Puissances', 0],
     ]
     for (const [r, n, theme, c] of offi) {
@@ -30,7 +31,7 @@ describe('la proportionnalité (5e)', () => {
       for (const a of l) expect([a.theme, a.competence, !!a.application], a.id).toEqual([theme, c, false])
     }
     const objectifs: [RegExp, number, string, number][] = [
-      [/^(rapport|vitesse|echelle)-/, 13, 'Proportionnalité', 3], [/^pourcentage-(quinze|petit|dizaines|presque-tout)$/, 4, 'Proportionnalité', 1],
+      [/^(vitesse|echelle)-/, 9, 'Proportionnalité', 3], [/^pourcentage-(quinze|petit|dizaines|presque-tout)$/, 4, 'Proportionnalité', 1],
       [/^pourcentage-(de-filles|moyenne|represente|college)$/, 4, 'Statistiques', 1], [/^longueur-/, 4, 'Parallélogrammes', 7],
     ]
     for (const [r, n, theme, k] of objectifs) {

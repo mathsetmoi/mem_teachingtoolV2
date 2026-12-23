@@ -148,7 +148,9 @@ export const PROPORTIONNALITE_5E: Automatisme[] = [
   ...offi(PROPORTIONNALITE, 1, 'Mobiliser une procédure adaptée : linéarité (addition, multiplication), retour à l’unité.', QUATRIEMES),
   ...offi(RATIONNELS, 8, FRACTION_D_UN_NOMBRE, [...FRACTIONS, ...HEURES]),
   ...offi(RATIONNELS, 9, 'Prendre 1 %, 10 % ou 50 % d’un nombre, en lien avec la proportionnalité.', POURCENTAGES_SIMPLES),
-  ...obj(PROPORTIONNALITE, 3, COEFFICIENT, [...RAPPORTS, ...VITESSES, ...ECHELLES]),
+  // Sans contexte concret : une multiplication à trou, et non un coefficient en situation
+  ...offi(RATIONNELS, 2, 'Faire vivre le nombre quotient en complétant des multiplications à trou : 3 × … = 7.', RAPPORTS),
+  ...obj(PROPORTIONNALITE, 3, COEFFICIENT, [...VITESSES, ...ECHELLES]),
   ...obj(PROPORTIONNALITE, 1, 'Calculer, appliquer des proportions, des pourcentages.', POURCENTAGES),
   ...obj('Statistiques', 1, 'Calculer des effectifs et des fréquences.', FREQUENCES),
   ...offi(RATIONNELS, 0, TABLES, lesTables('table-incomplete')),
