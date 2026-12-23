@@ -19,6 +19,7 @@ import { FRACTIONS_ET_DIVISEURS_5E } from '../src/automatismes/fractions-et-divi
 import { GRANDEURS_5E } from '../src/automatismes/grandeurs-cinquieme'
 import { QUADRILATERES_5E } from '../src/automatismes/quadrilateres-cinquieme'
 import { PROPORTIONNALITE_5E } from '../src/automatismes/proportionnalite-cinquieme'
+import { EXPRESSIONS_ET_PROBLEMES_5E } from '../src/automatismes/expressions-et-problemes-cinquieme'
 import { STATISTIQUES_ET_NOMBRES_5E } from '../src/automatismes/statistiques-et-nombres-cinquieme'
 import { TRIANGLES_5E } from '../src/automatismes/triangles-cinquieme'
 import { PUISSANCES_ET_FIGURES_5E } from '../src/automatismes/puissances-et-figures-cinquieme'
@@ -26,7 +27,7 @@ import { RELATIFS_ET_FRACTIONS_5E } from '../src/automatismes/relatifs-et-fracti
 import { PHRASES_DU_PROFESSEUR_3E } from '../src/automatismes/troisieme-competences'
 
 /** Les applications choisies dans un manuel par le professeur (22 décembre 2026), rangées hors du Catalogue */
-const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E, ...RELATIFS_ET_FRACTIONS_5E, ...GRANDEURS_5E, ...QUADRILATERES_5E, ...TRIANGLES_5E, ...STATISTIQUES_ET_NOMBRES_5E, ...PROPORTIONNALITE_5E].filter(a => a.application)
+const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E, ...RELATIFS_ET_FRACTIONS_5E, ...GRANDEURS_5E, ...QUADRILATERES_5E, ...TRIANGLES_5E, ...STATISTIQUES_ET_NOMBRES_5E, ...PROPORTIONNALITE_5E, ...EXPRESSIONS_ET_PROBLEMES_5E].filter(a => a.application)
 const duTheme = (t: string) => AUTOMATISMES_5E.filter(a => a.theme === t)
 const coursDu = (t: string) => COURS_5E.filter(c => c.theme === t)
 

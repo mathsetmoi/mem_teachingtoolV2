@@ -1157,6 +1157,15 @@ page derrière reste vide. On y choisit :
   OFFI), une fréquence en pourcentage (4, Statistiques OBJ2), les tables à un
   seul trou (4, Nombres rationnels et Puissances OFFI), des longueurs à
   convertir (4, Parallélogrammes OBJ8).
+  Et `src/automatismes/expressions-et-problemes-cinquieme.ts` (29 exercices
+  pour 28 questions) : calculer une expression pour une valeur donnée (3,
+  Calcul littéral OBJ2, et 1 avec un carré, Puissances OBJ6), exprimer un
+  périmètre en fonction de x avec une figure (2, OBJ1, `figures-perimetres.ts`),
+  trouver une formule de tableur (4, OBJ9), partager (la part, le reste : 2,
+  Opérations OBJ1), ranger un groupe de deux façons (1) et compléter avec les
+  diviseurs et les multiples, un seul trou (4, Opérations OBJ9), encadrer une
+  fraction par deux entiers, à trouver tous les deux (4, Nombres rationnels OBJ1),
+  ajouter et soustraire deux fractions (4, OFFI, et 4, OBJ2).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
