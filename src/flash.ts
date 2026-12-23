@@ -641,7 +641,8 @@ export class Flash {
   }
 
   /** La place de chaque case, à la plus grande taille qui tient : en
-   *  grille (deux colonnes dès 4 questions, avec la place des réponses),
+   *  grille (deux colonnes dès 4 questions, ou 3 si elles ont toutes une
+   *  figure, avec la place des réponses),
    *  ou dans la colonne de gauche (une question à la fois, sans les
    *  réponses : la correction remet les questions en grille) */
   private placerCases(f: EnCours, grille: boolean) {
@@ -649,7 +650,7 @@ export class Flash {
     let colonnes: { x: number; l: number }[]
     if (!grille) colonnes = [{ x, l: (f.grande ? f.grande.x - x : L) - L * 0.05 }]
     else {
-      const k = n >= 4 ? 2 : 1, ecart = 48, l = (L - ecart * (k - 1)) / k
+      const k = n >= 4 || (n === 3 && f.questions.every(it => it.q.figure)) ? 2 : 1, ecart = 48, l = (L - ecart * (k - 1)) / k
       colonnes = Array.from({ length: k }, (_, i) => ({ x: x + i * (l + ecart), l }))
     }
     const tailles = grille ? [28, 26, 24, 22, 20, 18, 16, 14, 13, 12] : [22, 20, 18, 16, 14, 13, 12, 11, 10]

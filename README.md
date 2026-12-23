@@ -1117,6 +1117,15 @@ page derrière reste vide. On y choisit :
   rationnels, l'écriture décimale (6), comparer (4, dans OFFI et dans OBJ1),
   les fractions égales (4), la fraction d'un nombre (4) et la multiplication
   à trou (4), en OFFI ; dans Puissances, les carrés (3, OBJ2, et 1, OBJ5).
+  Enfin (`src/automatismes/grandeurs-cinquieme.ts`, 47 exercices pour 37
+  questions, et ses figures cotées dans `src/figures-grandeurs.ts`) :
+  convertir des longueurs (4, Parallélogrammes OBJ8), des aires (6, OBJ8 et
+  Puissances OFFI), des volumes (4, Représentation de l'espace OBJ4 et
+  Puissances OFFI), des capacités (8, OBJ4) ; l'aire d'un triangle dessiné,
+  avec des longueurs en trop (3, Triangles OBJ4), celle d'un disque (4,
+  Représentation de l'espace OBJ5), le volume d'un prisme droit (4, OBJ3) et
+  d'un cylindre (4, OBJ5). Avec π, la réponse est la **valeur exacte** : on
+  n'arrondit pas, pour se passer de calculatrice.
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

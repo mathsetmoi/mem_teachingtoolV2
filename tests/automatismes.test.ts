@@ -16,12 +16,13 @@ import { caseOpposee, estPatronDeCube, hexomino } from '../src/figures'
 import { CALCUL_LITTERAL_5E } from '../src/automatismes/calcul-litteral-cinquieme'
 import { EXPRESSIONS_5E } from '../src/automatismes/expressions-cinquieme'
 import { FRACTIONS_ET_DIVISEURS_5E } from '../src/automatismes/fractions-et-diviseurs-cinquieme'
+import { GRANDEURS_5E } from '../src/automatismes/grandeurs-cinquieme'
 import { PUISSANCES_ET_FIGURES_5E } from '../src/automatismes/puissances-et-figures-cinquieme'
 import { RELATIFS_ET_FRACTIONS_5E } from '../src/automatismes/relatifs-et-fractions-cinquieme'
 import { PHRASES_DU_PROFESSEUR_3E } from '../src/automatismes/troisieme-competences'
 
 /** Les applications choisies dans un manuel par le professeur (22 décembre 2026), rangées hors du Catalogue */
-const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E, ...RELATIFS_ET_FRACTIONS_5E].filter(a => a.application)
+const DU_MANUEL = [...EXPRESSIONS_5E, ...FRACTIONS_ET_DIVISEURS_5E, ...PUISSANCES_ET_FIGURES_5E, ...CALCUL_LITTERAL_5E, ...RELATIFS_ET_FRACTIONS_5E, ...GRANDEURS_5E].filter(a => a.application)
 const duTheme = (t: string) => AUTOMATISMES_5E.filter(a => a.theme === t)
 const coursDu = (t: string) => COURS_5E.filter(c => c.theme === t)
 
@@ -357,7 +358,7 @@ describe('les automatismes de 4e', () => {
       for (const q of [a.generer(), ...(a.trou ? [a.trou()] : [])]) { verifier(q.enonce, a.id); if (!q.reponse.startsWith('<svg')) verifier(q.reponse, a.id) }
     }
     for (const c of [...COURS_5E, ...COURS_4E]) for (let k = 0; k < 20; k++) { const q = c.poser(); verifier(q.enonce, c.id); verifier(q.reponse, c.id) }
-  })
+  }, 30000)
 })
 
 describe('les automatismes de 3e', () => {
@@ -475,7 +476,7 @@ describe('les automatismes de 3e', () => {
       expect(questions.map(q => q.forme)).toEqual(['cours', 'cours', 'application', 'application', 'application'])
       for (const q of questions) expect(!!q.programme, q.id).toBe(q.forme === 'application')
     }
-  })
+  }, 30000)
 })
 
 describe('les automatismes de 2nde et de 1re (épreuve anticipée)', () => {

@@ -7,25 +7,25 @@
 // question.
 // =============================================================
 
-type P = { x: number; y: number }
+export type P = { x: number; y: number }
 const f2 = (v: number) => Math.round(v * 10) / 10
 
 /** Un dessin : trait de la couleur du texte, noms de points en italique */
 export function svg(l: number, h: number, contenu: string, classe = 'fig') {
   return `<svg class="${classe}" viewBox="0 0 ${f2(l)} ${f2(h)}" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="'KaTeX_Main','Times New Roman',serif">${contenu}</svg>`
 }
-const ligne = (a: P, b: P, extra = '') => `<line x1="${f2(a.x)}" y1="${f2(a.y)}" x2="${f2(b.x)}" y2="${f2(b.y)}" ${extra}/>`
-const poly = (p: P[], extra = '') => `<polygon points="${p.map(q => `${f2(q.x)},${f2(q.y)}`).join(' ')}" ${extra}/>`
+export const ligne = (a: P, b: P, extra = '') => `<line x1="${f2(a.x)}" y1="${f2(a.y)}" x2="${f2(b.x)}" y2="${f2(b.y)}" ${extra}/>`
+export const poly = (p: P[], extra = '') => `<polygon points="${p.map(q => `${f2(q.x)},${f2(q.y)}`).join(' ')}" ${extra}/>`
 // Un attribut donné dans `extra` (text-anchor, fill) remplace celui par
 // défaut : écrit deux fois, il empêcherait le dessin de s'afficher
-const texte = (p: P, t: string, extra = '') => {
+export const texte = (p: P, t: string, extra = '') => {
   const defaut = ['fill="currentColor"', 'stroke="none"', 'text-anchor="middle"', 'dominant-baseline="middle"'].filter(a => !extra.includes(a.split('=')[0] + '='))
   return `<text x="${f2(p.x)}" y="${f2(p.y)}" ${defaut.join(' ')} ${extra}>${t}</text>`
 }
 const nom = (p: P, t: string, taille = 18) => texte(p, t, `font-style="italic" font-size="${taille}"`)
 const point = (p: P) => `<path d="M${f2(p.x - 5)} ${f2(p.y - 5)}L${f2(p.x + 5)} ${f2(p.y + 5)}M${f2(p.x + 5)} ${f2(p.y - 5)}L${f2(p.x - 5)} ${f2(p.y + 5)}"/>`
 const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y)
-const milieu = (a: P, b: P) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+export const milieu = (a: P, b: P) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 
 // ---------- Codage ----------
 /** n petits traits au milieu de [ab] (côtés de même longueur) */
@@ -163,7 +163,7 @@ export const tourner = (pts: P[], c: P, deg: number) => {
   return pts.map(q => ({ x: c.x + (q.x - c.x) * co - (q.y - c.y) * si, y: c.y + (q.x - c.x) * si + (q.y - c.y) * co }))
 }
 /** Un dessin cadré sur ses points, avec une marge (pour les figures tournées) */
-function cadre(pts: P[], contenu: string, marge = 30, classe = 'fig') {
+export function cadre(pts: P[], contenu: string, marge = 30, classe = 'fig') {
   const x1 = Math.min(...pts.map(p => p.x)) - marge, y1 = Math.min(...pts.map(p => p.y)) - marge
   const l = Math.max(...pts.map(p => p.x)) + marge - x1, h = Math.max(...pts.map(p => p.y)) + marge - y1
   return svg(l, h, contenu, classe).replace(/viewBox="0 0 /, `viewBox="${f2(x1)} ${f2(y1)} `)
@@ -612,7 +612,7 @@ export function triangleDansCercle(noms: string, o: { droit?: boolean; centre?: 
 /** Un prisme droit : sa face avant `avant` (en vraie grandeur), reculée
  *  de `d` ; les arêtes cachées en pointillés. Un cube et un pavé droit
  *  sont des prismes dont la face avant est un carré ou un rectangle. */
-function prismeCavalier(avant: P[], d: P) {
+export function prismeCavalier(avant: P[], d: P) {
   const n = avant.length, arriere = avant.map(q => ({ x: q.x + d.x, y: q.y + d.y }))
   // Le sens des sommets : la normale extérieure d'un côté, et les faces
   // latérales qui regardent vers le fond (du côté de d) sont vues
@@ -1224,12 +1224,13 @@ export function triangleHauteur(base: string, hauteur: string, dehors: boolean) 
 }
 /** Un cercle (ou un disque grisé) et son centre O, avec un rayon ou un
  *  diamètre tracé en bleu, sa longueur écrite tout près */
-export function cercleCote(etiquette: string, diametre: boolean, disque: boolean) {
-  const R = 85, t = (Math.random() * 50 - 25) * Math.PI / 180
+export function cercleCote(etiquette: string, diametre: boolean, disque: boolean, classe = 'fig') {
+  const R = 85, t = (Math.random() * 36 - 18) * Math.PI / 180
   const M = { x: R * Math.cos(t), y: -R * Math.sin(t) }, N = diametre ? { x: -M.x, y: -M.y } : { x: 0, y: 0 }
   let r = `<circle cx="0" cy="0" r="${R}" ${disque ? 'fill="#d9e3f2"' : ''}/>` + ligne(N, M, 'stroke="#1f5fbf"')
   r += `<circle cx="0" cy="0" r="3" fill="currentColor" stroke="none"/>` + nom({ x: -10, y: 16 }, 'O')
-  const m = milieu(N, M)
-  r += texte({ x: m.x + 10 * Math.sin(t) + 4, y: m.y - 18 * Math.cos(t) }, etiquette, 'font-size="22"')
-  return cadre([{ x: -R, y: -R }, { x: R, y: R }], r, 20)
+  // Plus le trait penche, plus la longueur s'en écarte, pour ne pas le toucher
+  const m = milieu(N, M), d = 16 + Math.abs(Math.sin(t)) * etiquette.length * 5.5
+  r += texte({ x: m.x - d * Math.sin(t), y: m.y - d * Math.cos(t) }, etiquette, 'font-size="22"')
+  return cadre([{ x: -R, y: -R }, { x: R, y: R }], r, 20, classe)
 }
