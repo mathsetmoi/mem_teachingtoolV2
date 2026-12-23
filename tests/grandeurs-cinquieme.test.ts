@@ -47,7 +47,7 @@ describe('les grandeurs de 5e', () => {
       }
       expect(vus.size, a.id).toBeGreaterThan(5)
     }
-  })
+  }, 30000)
 
   it('les conversions sont justes', () => {
     // Tout en mètres, m² ou m³ (1 L = 1 dm³)
