@@ -18,12 +18,12 @@ const pileOuFace = () => Math.random() < 0.5
 const ecrireUnite = (u: string) => { const [nom, exposant] = u.split('^'); return `\\text{ ${nom}}${exposant ? `^${exposant}` : ''}` }
 
 // ---------- Convertir ----------
-const convertir = (id: string, titre: string, de: string, vers: string, k: number, tirer: () => number): Modele => [id, titre, () => {
+export const convertir = (id: string, titre: string, de: string, vers: string, k: number, tirer: () => number): Modele => [id, titre, () => {
   const x = tirer()
   return { enonce: `Convertir : $${grandNb(x)}${ecrireUnite(de)} = \\ldots${ecrireUnite(vers)}$`, reponse: `${grandNb(x * k)}${ecrireUnite(vers)}` }
 }]
 /** Un entier qui ne finit pas par 0, sur n chiffres */
-const chiffres = (n: number) => { let x: number; do { x = ent(10 ** (n - 1), 10 ** n - 1) } while (x % 10 === 0); return x }
+export const chiffres = (n: number) => { let x: number; do { x = ent(10 ** (n - 1), 10 ** n - 1) } while (x % 10 === 0); return x }
 // 149 cm = … m ; 2 400 m = … km ; 62,03 m = … cm ; 4,51 dm = … cm
 const LONGUEURS: Modele[] = [
   convertir('longueur-cm-m', 'Des centimètres en mètres', 'cm', 'm', 0.01, () => chiffres(3)),
