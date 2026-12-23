@@ -83,12 +83,16 @@ describe('les triangles de 5e et la division euclidienne', () => {
   })
 
   it('le nom de chaque droite', () => {
-    const attendu = { mediatrice: /^§la médiatrice de \$\[\w\w\]\$$/, mediane: /^§la médiane issue de \$\w\$$/, hauteur: /^§la hauteur issue de \$\w\$$/, bissectrice: /^§la bissectrice de l'angle \$\\widehat\{\w{3}\}\$$/ }
-    for (const [sorte, r] of Object.entries(attendu)) for (let k = 0; k < TIRAGES; k++) {
+    const attendu = { mediatrice: ['médiatrice', /du segment \$\[\w\w\]\$/], mediane: ['médiane', /issue de \$\w\$/], hauteur: ['hauteur', /issue de \$\w\$/], bissectrice: ['bissectrice', /de l'angle \$\\widehat\{\w{3}\}\$/] } as const
+    for (const [sorte, [reponse, suite]] of Object.entries(attendu)) for (let k = 0; k < TIRAGES; k++) {
       const x = q(`droite-${sorte}`), nom = /\$\((\w)(\w)?\)\$/.exec(x.enonce)!
-      expect(x.reponse).toMatch(r)
+      expect(x.reponse).toBe(`§${reponse}`)
+      // La phrase dit déjà d'où part la droite : il ne manque que son nom, qu'elle ne donne pas
+      expect(x.enonce).toMatch(suite)
+      expect(x.enonce).toContain('est la … ')
+      expect(x.enonce).not.toContain(reponse)
       // La médiane et la hauteur partent du sommet qui donne son nom à la droite
-      if (nom[2]) expect(x.reponse).toContain(`$${nom[1]}$`)
+      if (nom[2]) expect(x.enonce).toContain(`issue de $${nom[1]}$`)
     }
   })
 

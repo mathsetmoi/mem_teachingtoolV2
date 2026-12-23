@@ -1136,7 +1136,8 @@ page derrière reste vide. On y choisit :
   questions, figures dans `src/figures-triangles.ts`) : les angles d'un
   triangle (3, Triangles OFFI et OBJ1), le nom d'une droite particulière (4 :
   médiatrice, OFFI ; médiane, OBJ7 ; hauteur, OBJ5 ; bissectrice, Angles
-  OFFI), l'aire d'un triangle (4, OBJ4), une longueur ou un angle marqué « ? »
+  OFFI ; la phrase ne cache que ce nom : « la droite (DM) est la … issue de
+  D »), l'aire d'un triangle (4, OBJ4), une longueur ou un angle marqué « ? »
   à déduire (7, OFFI), la division euclidienne (6, Opérations OFFI).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
