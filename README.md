@@ -1147,6 +1147,16 @@ page derrière reste vide. On y choisit :
   ou une fraction et un entier (4, OFFI et OBJ1), une fraction en entier plus
   une fraction (4, OFFI), décomposer un entier en produit avec un seul trou
   (4, Opérations OFFI), calculer avec des décimaux (4, OFFI et OBJ1).
+  Et `src/automatismes/proportionnalite-cinquieme.ts` (49 exercices pour 45
+  questions) : une quatrième proportionnelle (4, Proportionnalité OFFI), le
+  rapport entre deux nombres (4, Nombres rationnels OFFI, multiplications à
+  trou), une distance avec une vitesse (3) et une échelle (6, une question en
+  mètres et une en kilomètres, OBJ4), un
+  pourcentage d'un nombre (4, OBJ2, et 4 plus simples, Nombres rationnels
+  OFFI), une fraction d'un nombre (4) ou d'une heure (4, Nombres rationnels
+  OFFI), une fréquence en pourcentage (4, Statistiques OBJ2), les tables à un
+  seul trou (4, Nombres rationnels et Puissances OFFI), des longueurs à
+  convertir (4, Parallélogrammes OBJ8).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
