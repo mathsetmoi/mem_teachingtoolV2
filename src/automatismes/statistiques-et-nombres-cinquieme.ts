@@ -137,9 +137,10 @@ const FRACTION_ET_ENTIER: Modele[] = [
 ]
 
 // ---------- Un entier plus une fraction ----------
+/** Pas de « Compléter … + … » (choix du professeur) : une seule réponse est possible */
 const entierPlusFraction = (tirer: () => [number, number]) => (): Question => {
   const [n, d] = tirer(), e = Math.floor(n / d), r = n - e * d, simple = pgcd(r, d) > 1 ? ` = ${e} + ${irreductible(r, d)}` : ''
-  return { enonce: `Compléter avec une fraction plus petite que 1 : $\\frac{${n}}{${d}} = \\ldots + ${TROU_FRACTION}$`, reponse: `${e} + \\frac{${r}}{${d}}${simple}` }
+  return { enonce: `Écrire $\\frac{${n}}{${d}}$ sous la forme d'un entier et d'une fraction inférieure à 1.`, reponse: `${e} + \\frac{${r}}{${d}}${simple}` }
 }
 // 14/5 ; 37/10 ; 31/7 ; 60/8
 const ENTIER_PLUS_FRACTION: Modele[] = [

@@ -98,6 +98,7 @@ describe('les statistiques et les écritures d’un nombre (5e)', () => {
       expect(signe === '=', x.enonce).toBe(id.startsWith('comparer-fraction-entiere'))
     })
     pour(/^entier-plus-/, x => {
+      expect(x.enonce).toMatch(/^Écrire .* sous la forme d'un entier et d'une fraction inférieure à 1\.$/)
       for (const t of x.reponse.split(' = ')) expect(valeur(t), x.enonce).toBeCloseTo(valeur(maths(x.enonce)[0].split(' = ')[0]), 9)
       const [, n, d] = /\\frac\{(\d+)\}\{(\d+)\}/.exec(x.reponse)!
       expect(Number(n)).toBeLessThan(Number(d))
