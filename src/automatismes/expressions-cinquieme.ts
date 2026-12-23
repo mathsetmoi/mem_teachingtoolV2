@@ -46,6 +46,12 @@ const astucieux = (id: string, titre: string, tirer: () => [string, number]) => 
   return { enonce: `Calculer astucieusement : $${expression}$`, reponse: grandNb(valeur) }
 })
 
+/** Un produit qui se calcule de tête : 17 × 12 = 17 × 10 + 17 × 2 ; 6 × 29 = 6 × 30 − 6 */
+const produitAstucieux = (id: string, titre: string, tirer: () => [number, number]) => astucieux(`distributivite-${id}`, titre, () => {
+  const [a, b] = tirer()
+  return [`${grandNb(a)} \\times ${grandNb(b)}`, a * b]
+})
+
 export const EXPRESSIONS_5E: Automatisme[] = [
   // 5 + 3 × 7 ; (11 + 8) × 17 ; 13 ÷ 5 − 1 ; 13 × (5 − 1)
   nature('nature-somme', 'Nature : une somme', () => [`${ent(2, 19)} + ${ent(2, 9)} \\times ${ent(2, 9)}`, 'une somme']),
@@ -86,6 +92,21 @@ export const EXPRESSIONS_5E: Automatisme[] = [
     const b = ent(3, 9), q = ent(3, 9), c = ent(2, 3), reste = ent(1, 12)
     return [`${reste + q * c} - ${b * q} \\div ${b} \\times ${c}`, reste]
   }),
+  // Du même exercice : 6 + 4 × 5 ; 35 ÷ 7 + 6 × 8 ; 9,56 − 11 ÷ 2
+  enchainement('sans-parentheses-somme-bis', 'Ajouter un produit à un nombre', () => {
+    const a = ent(2, 19), b = ent(2, 9), c = ent(2, 9)
+    return [`${a} + ${b} \\times ${c}`, a + b * c]
+  }),
+  enchainement('sans-parentheses-quotient-table', 'Un quotient de la table, plus un produit', () => {
+    const b = ent(3, 9), q = ent(3, 9), c = ent(3, 9), d = ent(3, 9)
+    return [`${b * q} \\div ${b} + ${c} \\times ${d}`, q + c * d]
+  }),
+  enchainement('sans-parentheses-centiemes', 'Un nombre à deux décimales moins un quotient', () => {
+    const n = choix([3, 5, 7, 9, 11, 13]), moitie = 50 * n
+    let centiemes: number
+    do { centiemes = moitie + ent(11, 450) } while (centiemes % 10 === 0)
+    return [`${nb(centiemes / 100)} - ${n} \\div 2`, (centiemes - moitie) / 100]
+  }),
 
   // Avec parenthèses : (14 + 11) × 2 ; (62 − 12) ÷ 5 ; (300 + 2 × 50) × 4 ; (3,3 + 3,7) × (15 − 5)
   enchainement('avec-parentheses-somme', 'Une somme, puis un produit', () => {
@@ -104,6 +125,33 @@ export const EXPRESSIONS_5E: Automatisme[] = [
   enchainement('avec-parentheses-deux', 'Le produit de deux parenthèses', () => {
     const s = ent(4, 9), x = 10 * ent(1, s - 2) + ent(1, 9), b = ent(3, 9), d = choix([5, 10])
     return [`(${nb(x / 10)} + ${nb(s - x / 10)}) \\times (${b + d} - ${b})`, s * d]
+  }),
+
+  // Avec ou sans : 5 × (8 + 2) − 3 ; 5 × 8 + 2 − 3 ; 9 × 7 + 5 × 2 ;
+  // 9 × (7 + 5 × 2) ; 9 × (7 + 5) × 2 ; (9 × 7 + 5) × 2
+  enchainement('parentheses-ou-non-1', 'Un produit par une somme, moins un nombre', () => {
+    const a = ent(3, 9), b = ent(2, 8), c = ent(1, 10 - b), d = ent(2, 8)
+    return [`${a} \\times (${b} + ${c}) - ${d}`, a * (b + c) - d]
+  }),
+  enchainement('parentheses-ou-non-2', 'Un produit, plus un nombre, moins un nombre', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(2, 5), d = ent(2, 9)
+    return [`${a} \\times ${b} + ${c} - ${d}`, a * b + c - d]
+  }),
+  enchainement('parentheses-ou-non-3', 'La somme de deux produits', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(3, 9), d = ent(2, 5)
+    return [`${a} \\times ${b} + ${c} \\times ${d}`, a * b + c * d]
+  }),
+  enchainement('parentheses-ou-non-4', 'Un nombre fois une somme qui contient un produit', () => {
+    const a = ent(2, 9), c = ent(2, 5), d = ent(2, 4), b = ent(2, 9)
+    return [`${a} \\times (${b} + ${c} \\times ${d})`, a * (b + c * d)]
+  }),
+  enchainement('parentheses-ou-non-5', 'Une somme entre deux facteurs', () => {
+    const a = ent(2, 9), b = ent(2, 7), c = ent(2, 5), d = choix([2, 3, 5, 10])
+    return [`${a} \\times (${b} + ${c}) \\times ${d}`, a * (b + c) * d]
+  }),
+  enchainement('parentheses-ou-non-6', 'Un produit et une somme entre parenthèses, puis un produit', () => {
+    const a = ent(3, 9), b = ent(3, 9), c = ent(2, 9), d = ent(2, 3)
+    return [`(${a} \\times ${b} + ${c}) \\times ${d}`, (a * b + c) * d]
   }),
 
   // 5 —×3→ … —+4→ … ; 7 —+10→ … —×2→ …
@@ -141,4 +189,47 @@ export const EXPRESSIONS_5E: Automatisme[] = [
     const b = ent(2, 9), n = ent(12, 49)
     return [`${100 + b} \\times ${n} - ${b} \\times ${n}`, 100 * n]
   }),
+  // 103 × 12 ; 99 × 21 ; 1,01 × 19 ; 1,5 × 0,6 + 1,5 × 0,4 ; 22 × 17 + 22 × 13 ; 9,1 × 1,8 + 9,1 × 8,2
+  astucieux('distributivite-100-plus-dizaine', 'Un peu plus que 100, fois un nombre de deux chiffres', () => {
+    const n = 100 + ent(1, 5), k = ent(11, 19)
+    return [`${n} \\times ${k}`, n * k]
+  }),
+  astucieux('distributivite-99-premier', '99 fois un nombre', () => {
+    const n = choix([98, 99]), k = ent(11, 31)
+    return [`${n} \\times ${k}`, n * k]
+  }),
+  astucieux('distributivite-un-et-centiemes', 'Un peu plus que 1, fois un nombre', () => {
+    const n = 100 + ent(1, 3), k = ent(11, 29)
+    return [`${nb(n / 100)} \\times ${k}`, n * k / 100]
+  }),
+  astucieux('distributivite-facteur-decimal-un', 'Un facteur commun décimal, une somme égale à 1', () => {
+    const x = 10 * ent(1, 9) + ent(1, 9), a = ent(1, 9)
+    return [`${nb(x / 10)} \\times ${nb(a / 10)} + ${nb(x / 10)} \\times ${nb((10 - a) / 10)}`, x / 10]
+  }),
+  astucieux('distributivite-facteur-dizaines', 'Un facteur commun, une somme de dizaines', () => {
+    const n = ent(11, 32), s = 10 * ent(2, 4), a = ent(11, s - 1)
+    return [`${n} \\times ${a} + ${n} \\times ${s - a}`, n * s]
+  }),
+  astucieux('distributivite-facteur-decimal-dix', 'Un facteur commun décimal, une somme égale à 10', () => {
+    const x = 10 * ent(1, 9) + ent(1, 9), a = 10 * ent(1, 8) + ent(1, 9)
+    return [`${nb(x / 10)} \\times ${nb(a / 10)} + ${nb(x / 10)} \\times ${nb((100 - a) / 10)}`, x]
+  }),
+  // Multiplier par 11, 12 et 13 : 11 × 200 ; 17 × 12 ; 12 × 150 ; 30 × 13 ; 11 × 1 002 ; 400 × 11 ; 13 × 500 ; 80 × 12
+  produitAstucieux('fois-11-centaines', '11 fois des centaines', () => [11, 100 * ent(2, 9)]),
+  produitAstucieux('fois-12', 'Un nombre de deux chiffres fois 12', () => [ent(13, 25), 12]),
+  produitAstucieux('fois-12-cinquantaines', '12 fois 150, 250…', () => [12, 50 * choix([3, 5, 7, 9, 11, 13])]),
+  produitAstucieux('fois-13-dizaines', 'Des dizaines fois 13', () => [10 * ent(2, 9), 13]),
+  produitAstucieux('fois-11-mille', '11 fois un peu plus que 1 000', () => [11, 1000 + ent(1, 9)]),
+  produitAstucieux('fois-11-centaines-d-abord', 'Des centaines fois 11', () => [100 * ent(2, 9), 11]),
+  produitAstucieux('fois-13-centaines', '13 fois des centaines', () => [13, 100 * ent(2, 7)]),
+  produitAstucieux('fois-12-dizaines', 'Des dizaines fois 12', () => [10 * ent(3, 9), 12]),
+  // Multiplier par 9, 19 et 29 : 9 × 150 ; 10 × 301 ; 9 × 34 ; 600 × 19 ; 19 × 300 ; 21 × 9 ; 6 × 29 ; 29 × 40
+  produitAstucieux('fois-9-cinquantaines', '9 fois 150, 250…', () => [9, 50 * choix([3, 5, 7, 9, 11, 13])]),
+  produitAstucieux('fois-10-centaines', '10 fois un peu plus que des centaines', () => [10, 100 * ent(2, 9) + ent(1, 9)]),
+  produitAstucieux('fois-9', '9 fois un nombre de deux chiffres', () => [9, 10 * ent(2, 6) + ent(1, 6)]),
+  produitAstucieux('fois-19-centaines-d-abord', 'Des centaines fois 19', () => [100 * ent(2, 9), 19]),
+  produitAstucieux('fois-19-centaines', '19 fois des centaines', () => [19, 100 * ent(2, 9)]),
+  produitAstucieux('fois-9-d-abord', 'Un nombre de deux chiffres fois 9', () => [10 * ent(2, 9) + ent(1, 2), 9]),
+  produitAstucieux('fois-29', 'Un petit nombre fois 29', () => [ent(3, 9), 29]),
+  produitAstucieux('fois-29-dizaines', '29 fois des dizaines', () => [29, 10 * ent(2, 9)]),
 ]

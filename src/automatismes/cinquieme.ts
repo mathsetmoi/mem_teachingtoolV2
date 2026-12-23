@@ -6,9 +6,13 @@
 // l'ensemble.
 // =============================================================
 import * as F from '../figures'
+import { CALCUL_LITTERAL_5E } from './calcul-litteral-cinquieme'
 import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
+import { RELATIFS_ET_FRACTIONS_5E } from './relatifs-et-fractions-cinquieme'
+import { GRANDEURS_5E } from './grandeurs-cinquieme'
 import { EXPRESSIONS_5E } from './expressions-cinquieme'
+import { PUISSANCES_ET_FIGURES_5E } from './puissances-et-figures-cinquieme'
 import { FRACTIONS_ET_DIVISEURS_5E } from './fractions-et-diviseurs-cinquieme'
 import { rangerSousObjectif } from '../objectifs-flash'
 import type { Automatisme, Question, QuestionCours } from './outils'
@@ -1823,5 +1827,13 @@ AUTOMATISMES_5E.push(...CALCULS_DE_BASE_5E)
 AUTOMATISMES_5E.push(...EXPRESSIONS_5E)
 // La divisibilité, comparer et additionner des fractions, diviser par un décimal
 AUTOMATISMES_5E.push(...FRACTIONS_ET_DIVISEURS_5E)
+// Les carrés et les cubes, aires et volumes, deux droites sécantes, la demi-droite graduée
+AUTOMATISMES_5E.push(...PUISSANCES_ET_FIGURES_5E)
+// Substituer, tester une égalité, développer, réduire, résoudre, une formule de tableur
+AUTOMATISMES_5E.push(...CALCUL_LITTERAL_5E)
+// Comparer, additionner et soustraire des relatifs, fractions simples, carrés
+AUTOMATISMES_5E.push(...RELATIFS_ET_FRACTIONS_5E)
+// Convertir, aire d'un triangle et d'un disque, volume d'un prisme et d'un cylindre
+AUTOMATISMES_5E.push(...GRANDEURS_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)

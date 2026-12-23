@@ -1078,21 +1078,54 @@ page derrière reste vide. On y choisit :
   `src/automatismes/calculs-de-base.ts`), choisis par le professeur dans un
   manuel, une question du manuel par exercice, avec des nombres qui changent :
   en 5e, six tables (4, 5, 8, 2, 9, 6) dans Nombres rationnels et dans
-  Puissances, dix « multiplier ou diviser par 10, 100, 1 000 » et quatre
-  produits en lien avec les tables dans Opérations ; en 4e, trois additions
+  Puissances, dix-huit « multiplier ou diviser par 10, 100, 1 000 » (dont six
+  à compléter : 1 200 = 1,2 × …) et dix produits en lien avec les tables dans
+  Opérations ; en 4e, trois additions
   répétées (3 + 3 + 3 + 3 + 3 = … × …, 3 × 1/2 = … + … + …,
   1/4 + 1/4 + 1/4 + 1/4 = … × …). Du même manuel, sous les objectifs
   d'Opérations de 5e (`src/automatismes/expressions-cinquieme.ts`) : la
   nature d'une expression (OBJ6, 4 exercices), les enchaînements sans et avec
-  parenthèses (11, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
-  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 6). Puis
+  parenthèses (20, sous OBJ4 et OBJ7), une succession d'opérations fléchée en
+  un seul calcul (OBJ5, 2) et la distributivité (OBJ8, 28, dont × 11, 12,
+  13 et × 9, 19, 29). Puis
   (`src/automatismes/fractions-et-diviseurs-cinquieme.ts`) : la divisibilité
   par 2, 3, 5, 9 et 10 (4, dans OFFI et dans OBJ10 d'Opérations), « Comparer
   les fractions … et … » (4, dans OFFI et dans OBJ1 de Nombres rationnels),
   le nombre quotient (4, OFFI), additionner et soustraire des fractions (2
   dans OFFI, 4 dans OBJ2), diviser par un décimal (OBJ3 d'Opérations, 6), lire
   une division euclidienne dans une égalité (4, OFFI) et prendre la fraction
-  d'un nombre dite en mots (5, OFFI).
+  d'un nombre dite en mots (5, OFFI). Enfin
+  (`src/automatismes/puissances-et-figures-cinquieme.ts`, 30 exercices) :
+  dans Puissances, écrire un nombre sous la forme d'un carré (6, OBJ2 et
+  OBJ4), les puissances simples (6, OBJ1), les calculs avec des puissances (4,
+  OBJ5) et l'aire du carré (2, OBJ1) ; dans Représentation de l'espace, le
+  volume et l'arête du cube (3, OBJ3) et l'aire du disque (2, OBJ5) ; dans
+  OFFI, deux droites sécantes (3, Angles), un angle d'un triangle isocèle codé
+  (1, Triangles) et l'abscisse d'un point sur une demi-droite graduée où
+  seuls 0 et 1 sont écrits (3, Repérage). Et
+  (`src/automatismes/calcul-litteral-cinquieme.ts`, 47 exercices) : dans
+  Calcul littéral, produire une formule (4, OBJ1), substituer (4, OBJ2),
+  « Tester l'égalité … pour x = … » (4, OBJ3 ; la réponse donne le calcul de
+  chaque membre), développer (8, OBJ5), réduire (5, OBJ6), une formule de
+  tableur à étirer (2, OBJ9), résoudre ax = c et x + b = c (8, OBJ12) ; dans
+  Puissances, substituer dans une expression avec une puissance (4, OBJ6) ;
+  dans Nombres rationnels, le nombre quotient (8, OFFI). Et
+  (`src/automatismes/relatifs-et-fractions-cinquieme.ts`, 56 exercices pour
+  52 questions) : dans Nombres relatifs, « …, c'est 2 de moins que −5 » (4,
+  OBJ6 ; on cache un des deux nombres), additionner (4, OBJ7), soustraire (10,
+  OBJ9), enchaîner (4, OBJ12) et l'addition à trou (4, OFFI) ; dans Nombres
+  rationnels, l'écriture décimale (6), comparer (4, dans OFFI et dans OBJ1),
+  les fractions égales (4), la fraction d'un nombre (4) et la multiplication
+  à trou (4), en OFFI ; dans Puissances, les carrés (3, OBJ2, et 1, OBJ5).
+  Enfin (`src/automatismes/grandeurs-cinquieme.ts`, 47 exercices pour 37
+  questions, et ses figures cotées dans `src/figures-grandeurs.ts`) :
+  convertir des longueurs (4, Parallélogrammes OBJ8), des aires (6, OBJ8 et
+  Puissances OFFI), des volumes (4, Représentation de l'espace OBJ4 et
+  Puissances OFFI), des capacités (8, OBJ4) ; l'aire d'un triangle dessiné,
+  avec des longueurs en trop (3, Triangles OBJ4), celle d'un disque (4,
+  Représentation de l'espace OBJ5), le volume d'un prisme droit (4, OBJ3) et
+  d'un cylindre (4, OBJ5). Avec π, la réponse est la **valeur exacte** : on
+  n'arrondit pas, pour se passer de calculatrice.
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de

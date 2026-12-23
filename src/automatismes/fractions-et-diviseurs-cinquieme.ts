@@ -11,27 +11,12 @@
 // d'apprentissage (OBJ). Un exercice est soit l'un, soit l'autre
 // (`application`) : elles existent donc en deux exemplaires.
 // =============================================================
-import { rangerSousObjectif } from '../objectifs-flash'
+import { type Modele, obj, offi } from './lignes-du-programme'
 import type { Automatisme, Question } from './outils'
 import { choix, ent, etL, frac, grandNb, irreductible, mot, nb, pgcd } from './outils'
 
-type Modele = [id: string, titre: string, generer: () => Question]
-
-/** Une ligne de la liste officielle, par son rang dans le domaine */
-const offi = (theme: string, competence: number, programme: string, modeles: Modele[]): Automatisme[] =>
-  modeles.map(([id, titre, generer]) => ({ id, titre, theme, programme, competence, generer }))
-
-/** Un objectif d'apprentissage, par son rang dans le domaine ; `suffixe`
- *  distingue l'exemplaire d'une question qui est aussi dans la liste officielle */
-const obj = (theme: string, k: number, programme: string, modeles: Modele[], suffixe = ''): Automatisme[] =>
-  modeles.map(([nom, titre, generer]) => {
-    const id = nom + suffixe
-    rangerSousObjectif('5e', id, theme, k)
-    return { id, titre, theme, programme, application: true, generer }
-  })
-
 /** Deux nombres premiers entre eux, tirés jusqu'à ce que la condition soit remplie */
-function fraction(n: [number, number], d: [number, number], garder: (n: number, d: number) => boolean = () => true): [number, number] {
+export function fraction(n: [number, number], d: [number, number], garder: (n: number, d: number) => boolean = () => true): [number, number] {
   for (;;) {
     const a = ent(...n), b = ent(...d)
     if (pgcd(a, b) === 1 && garder(a, b)) return [a, b]
@@ -98,8 +83,8 @@ const PARTS: Modele[] = [
 ]
 
 // ---------- Comparer deux fractions ----------
-type Fraction = [number, number]
-const comparer = (tirer: () => [Fraction, Fraction]) => (): Question => {
+export type Fraction = [number, number]
+export const comparer = (tirer: () => [Fraction, Fraction]) => (): Question => {
   const [p, q] = Math.random() < 0.5 ? tirer() : tirer().reverse() as [Fraction, Fraction]
   const ecart = p[0] * q[1] - q[0] * p[1], a = frac(...p), b = frac(...q)
   return { enonce: `Comparer les fractions $${a}$ et $${b}$.`, reponse: `${a} ${ecart < 0 ? '<' : ecart > 0 ? '>' : '='} ${b}` }
