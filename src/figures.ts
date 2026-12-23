@@ -22,7 +22,7 @@ export const texte = (p: P, t: string, extra = '') => {
   const defaut = ['fill="currentColor"', 'stroke="none"', 'text-anchor="middle"', 'dominant-baseline="middle"'].filter(a => !extra.includes(a.split('=')[0] + '='))
   return `<text x="${f2(p.x)}" y="${f2(p.y)}" ${defaut.join(' ')} ${extra}>${t}</text>`
 }
-const nom = (p: P, t: string, taille = 18) => texte(p, t, `font-style="italic" font-size="${taille}"`)
+export const nom = (p: P, t: string, taille = 18) => texte(p, t, `font-style="italic" font-size="${taille}"`)
 const point = (p: P) => `<path d="M${f2(p.x - 5)} ${f2(p.y - 5)}L${f2(p.x + 5)} ${f2(p.y + 5)}M${f2(p.x + 5)} ${f2(p.y - 5)}L${f2(p.x - 5)} ${f2(p.y + 5)}"/>`
 const dist = (a: P, b: P) => Math.hypot(a.x - b.x, a.y - b.y)
 export const milieu = (a: P, b: P) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
@@ -169,7 +169,7 @@ export function cadre(pts: P[], contenu: string, marge = 30, classe = 'fig') {
   return svg(l, h, contenu, classe).replace(/viewBox="0 0 /, `viewBox="${f2(x1)} ${f2(y1)} `)
 }
 /** Le nom d'un sommet, écarté du centre de la figure */
-const nomDehors = (p: P, c: P, t: string, taille = 18) => { const d = dist(p, c) || 1, e = taille * 0.9; return nom({ x: p.x + (p.x - c.x) / d * e, y: p.y + (p.y - c.y) / d * e }, t, taille) }
+export const nomDehors = (p: P, c: P, t: string, taille = 18) => { const d = dist(p, c) || 1, e = taille * 0.9; return nom({ x: p.x + (p.x - c.x) / d * e, y: p.y + (p.y - c.y) / d * e }, t, taille) }
 const centre = (p: P[]) => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length })
 
 // ---------- Triangles codés ----------

@@ -1126,6 +1126,12 @@ page derrière reste vide. On y choisit :
   Représentation de l'espace OBJ5), le volume d'un prisme droit (4, OBJ3) et
   d'un cylindre (4, OBJ5). Avec π, la réponse est la **valeur exacte** : on
   n'arrondit pas, pour se passer de calculatrice.
+  Et `src/automatismes/quadrilateres-cinquieme.ts` (21 exercices pour 19
+  questions, tous dans Parallélogrammes) : la nature d'un quadrilatère d'après
+  ses diagonales codées (2, OFFI et OBJ4), l'aire d'un parallélogramme avec une
+  longueur en trop (3, OBJ7) et d'une figure complexe (5, OBJ7, valeur exacte),
+  une longueur marquée « ? » déduite des autres (4, OBJ3, et 5 dans un
+  rectangle, OBJ6).
   Ceux de
   **3e** (7 novembre 2026) ne sont que des **automatismes** de la liste de
   3e du programme 2026 : 40 exercices au départ (62, et 41 questions de
