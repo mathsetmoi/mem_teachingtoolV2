@@ -6,7 +6,7 @@
 // l'horizontale, à l'extérieur de la figure ; elles sont tirées au hasard par
 // l'exercice, et la figure garde à peu près leurs proportions.
 // =============================================================
-import { angleDroit, cadre, ligne, milieu, nom, nomDehors, type P, poly, prismeCavalier, texte, tourner, traits } from './figures'
+import { angleDroit, cadre, ligne, milieu, nom, nomDehors, type P, poly, prismeCavalier, svg, texte, tourner, traits } from './figures'
 
 const GRANDE = 'fig fig-grande'
 export const POINTILLES = 'stroke-dasharray="6 5"', BLEU = '#1f5fbf'
@@ -242,4 +242,16 @@ export function parallelogrammeDiagonales(noms: string, u: number, v: number, de
 export function rectangleCotes(noms: string, l: number, h: number, cotes: Record<number, string>, demis: Record<number, string>) {
   const s = 240 / l, L = 240, H = Math.max(150, h * s)
   return quadrilatereCote([{ x: 0, y: -H }, { x: L, y: -H }, { x: L, y: 0 }, { x: 0, y: 0 }], noms, cotes, demis, true)
+}
+
+// ---------- Un tableau d'effectifs ----------
+/** Un tableau dont chaque case est un texte court ; « ? » est en rouge, comme
+ *  une longueur cherchée, et les en-têtes d'une lettre en italique */
+export function tableauEffectifs(lignes: string[][]) {
+  const l = 74, h = 36, m = 2, L = l * lignes[0].length, H = h * lignes.length
+  const traits = [...lignes, null].map((_, i) => ligne({ x: m, y: m + i * h }, { x: m + L, y: m + i * h }, 'stroke-width="1.5"')).join('')
+    + [...lignes[0], null].map((_, j) => ligne({ x: m + j * l, y: m }, { x: m + j * l, y: m + H }, 'stroke-width="1.5"')).join('')
+  const cases = lignes.flatMap((r, i) => r.map((t, j) => !t ? '' : texte({ x: m + (j + 0.5) * l, y: m + (i + 0.54) * h }, t,
+    t === '?' ? `font-size="28" font-weight="700" fill="${ROUGE}"` : `font-size="24"${/^[A-Z]$/.test(t) ? ' font-style="italic"' : ''}`))).join('')
+  return svg(L + 2 * m, H + 2 * m, traits + cases)
 }

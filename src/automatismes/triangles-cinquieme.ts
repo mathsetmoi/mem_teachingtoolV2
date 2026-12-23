@@ -40,8 +40,12 @@ const ANGLES: Modele[] = [
 const droite = (sorte: F.Particuliere) => (): Question => {
   const [A, B, C] = tri(), M = choix(LETTRES.filter(l => ![A, B, C].includes(l)))
   const nommee = sorte === 'mediane' || sorte === 'hauteur' ? `(${A}${M})` : '(d)'
-  const reponse = { mediatrice: `la médiatrice de $[${B}${C}]$`, mediane: `la médiane issue de $${A}$`, hauteur: `la hauteur issue de $${A}$`, bissectrice: `la bissectrice de l'angle $${ang(B + A + C)}$` }[sorte]
-  return { enonce: `Compléter : « La droite $${nommee}$ est … »`, figure: F.droiteParticuliere(sorte, A + B + C, M, 15 * ent(-3, 3), pileOuFace()), reponse: mot(reponse) }
+  // Seul le nom de la droite est caché : avec « La droite (AM) est … », « perpendiculaire à (BC) » serait juste aussi
+  const [nom, suite] = {
+    mediatrice: ['médiatrice', `du segment $[${B}${C}]$`], mediane: ['médiane', `issue de $${A}$`],
+    hauteur: ['hauteur', `issue de $${A}$`], bissectrice: ['bissectrice', `de l'angle $${ang(B + A + C)}$`],
+  }[sorte]
+  return { enonce: `Compléter : « Dans le triangle $${A}${B}${C}$, la droite $${nommee}$ est la … ${suite}. »`, figure: F.droiteParticuliere(sorte, A + B + C, M, 15 * ent(-3, 3), pileOuFace()), reponse: mot(nom) }
 }
 
 // ---------- L'aire d'un triangle, avec le pied de la hauteur ----------

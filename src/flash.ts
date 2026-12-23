@@ -345,6 +345,15 @@ interface EnCours {
   remplacees: QuestionFlash[]
 }
 
+/** Attend les lettres des formules avant de couper les énoncés : au premier
+ *  flash après l'ouverture, elles ne sont pas encore chargées, les lignes
+ *  se mesurent trop courtes et dépassent le bord droit. Deux secondes au
+ *  plus : le flash part quand même si une police manque. */
+const policesDesFormules = () => Promise.race([
+  Promise.all(['16px KaTeX_Main', 'bold 16px KaTeX_Main', 'italic 16px KaTeX_Math'].map(p => document.fonts?.load(p).catch(() => []))),
+  new Promise(r => setTimeout(r, 2000)),
+])
+
 export class Flash {
   private dialogue: HTMLDialogElement | null = null
   private bandeau: HTMLDivElement
@@ -583,6 +592,7 @@ export class Flash {
     }
     // Les dessins de la correction, en vert comme les réponses
     for (const it of questions) await this.rangerFigureReponse(images, it)
+    await policesDesFormules()
     if (app.page !== page) app.allerPage(page)
     const f: EnCours = { page, reglages: r, questions, images, cadre: { x: 0, l: 0, haut: 0, bas: 0 }, posees: [], cases: [], grande: null, enGrand: [], i: 0, reste: 0, pause: false, corrige: false, fini: false, remplacees: [] }
     this.flash = f

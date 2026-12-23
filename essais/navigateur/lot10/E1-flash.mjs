@@ -375,7 +375,7 @@ const obj = await p.evaluate(n => {
   const of = d ? [...d.querySelectorAll('.case-competence:not([value^="5e/obj:"])')] : []
   return { n: cs.length, actives: cs.filter(c => !c.disabled).length, offi: of.length, etiquettes: d ? [...d.querySelectorAll('li > label > b')].map(b => b.textContent).filter((t, i, l) => l.indexOf(t) === i) : [] }
 }, N5)
-ok(obj.n === 11 && obj.actives === 8 && obj.offi === 6 && obj.etiquettes.includes('OFFI') && obj.etiquettes.includes('OBJ'), 'M) Opérations : 6 lignes OFFI et 11 objectifs OBJ (8 avec exercices ou questions de cours), chacun avec son étiquette', obj)
+ok(obj.n === 11 && obj.actives === 9 && obj.offi === 6 && obj.etiquettes.includes('OFFI') && obj.etiquettes.includes('OBJ'), 'M) Opérations : 6 lignes OFFI et 11 objectifs OBJ (9 avec exercices ou questions de cours), chacun avec son étiquette', obj)
 // Le filtre OFFI : une case de thème ne coche que les lignes OFFI visibles
 for (const c of await p.$$(N5 + ' .case-domaine:checked')) await c.click()
 await p.click(N5 + ' .pastille-filtre[data-type="OFFI"]')
@@ -402,7 +402,7 @@ await p.evaluate(n => {
   for (const c of d.querySelectorAll('.case-competence[value^="5e/obj:Opérations/"]:not(:disabled)')) c.click()
 }, N5)
 const reglageObj = await p.evaluate(n => document.querySelector(n + ' .bilan-texte').textContent, N5)
-ok(/^8 lignes cochées/.test(reglageObj), 'M) Les 8 objectifs d\'Opérations cochables sont cochés', reglageObj)
+ok(/^9 lignes cochées/.test(reglageObj), 'M) Les 9 objectifs d\'Opérations cochables sont cochés', reglageObj)
 await lancerFlash(p)
 await p.waitForTimeout(1200)
 const pageM = await p.evaluate(() => window.__app.page)
