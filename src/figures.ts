@@ -44,7 +44,7 @@ export function angleDroit(a: P, s: P, c: P, k = 12) {
   return `<path d="M${f2(s.x + u.x * k)} ${f2(s.y + u.y * k)}L${f2(s.x + (u.x + v.x) * k)} ${f2(s.y + (u.y + v.y) * k)}L${f2(s.x + v.x * k)} ${f2(s.y + v.y * k)}" stroke-width="1.6"/>`
 }
 /** Un arc d'angle en s, de la direction a à la direction c */
-function arcAngle(s: P, a: P, c: P, r = 22) {
+export function arcAngle(s: P, a: P, c: P, r = 22) {
   const a1 = Math.atan2(a.y - s.y, a.x - s.x), a2 = Math.atan2(c.y - s.y, c.x - s.x)
   let d = a2 - a1
   while (d > Math.PI) d -= 2 * Math.PI

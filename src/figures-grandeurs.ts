@@ -8,13 +8,14 @@
 // =============================================================
 import { angleDroit, cadre, ligne, milieu, nom, nomDehors, type P, poly, prismeCavalier, texte, tourner, traits } from './figures'
 
-const GRANDE = 'fig fig-grande', POINTILLES = 'stroke-dasharray="6 5"', BLEU = '#1f5fbf'
+const GRANDE = 'fig fig-grande'
+export const POINTILLES = 'stroke-dasharray="6 5"', BLEU = '#1f5fbf'
 const LARGEUR_LETTRE = 11.5
 
 /** Un morceau de dessin, et les points qu'il doit garder dans le cadre */
-interface Morceau { r: string; pts: P[] }
+export interface Morceau { r: string; pts: P[] }
 /** La longueur `t` du segment [ab], écrite du côté opposé au point `dedans` */
-function cote(a: P, b: P, t: string, dedans: P, couleur = 'currentColor', ecart = 9): Morceau {
+export function cote(a: P, b: P, t: string, dedans: P, couleur = 'currentColor', ecart = 9): Morceau {
   const m = milieu(a, b), l = Math.hypot(b.x - a.x, b.y - a.y) || 1
   let n = { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
   if ((m.x - dedans.x) * n.x + (m.y - dedans.y) * n.y < 0) n = { x: -n.x, y: -n.y }
@@ -23,9 +24,9 @@ function cote(a: P, b: P, t: string, dedans: P, couleur = 'currentColor', ecart 
   // Le « ? » de la longueur cherchée se voit de loin
   return { r: texte(c, t, `fill="${couleur}" ${t === '?' ? 'font-size="30" font-weight="700"' : 'font-size="22"'}`), pts: [{ x: c.x - demi, y: c.y - 11 }, { x: c.x + demi, y: c.y + 11 }] }
 }
-const ROUGE = '#d02f2f'
+export const ROUGE = '#d02f2f'
 /** Une longueur écrite le long de son trait, du côté opposé à `dedans` */
-function longueurSur(a: P, b: P, t: string, dedans: P): Morceau {
+export function longueurSur(a: P, b: P, t: string, dedans: P): Morceau {
   if (t === '?') return cote(a, b, t, dedans, ROUGE, 3)
   // Couchée le long du trait, sans jamais être à l'envers
   let angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI
@@ -36,11 +37,11 @@ function longueurSur(a: P, b: P, t: string, dedans: P): Morceau {
   const c = { x: m.x + 14 * n.x, y: m.y + 14 * n.y }
   return { r: texte(c, t, `font-size="22" transform="rotate(${Math.round(10 * angle) / 10} ${c.x} ${c.y})"`), pts: [{ x: c.x - 20, y: c.y - 20 }, { x: c.x + 20, y: c.y + 20 }] }
 }
-const assembler = (r: string, pts: P[], cotes: Morceau[]) =>
+export const assembler = (r: string, pts: P[], cotes: Morceau[]) =>
   cadre([...pts, ...cotes.flatMap(c => c.pts)], r + cotes.map(c => c.r).join(''), 8, GRANDE)
-const centreDe = (p: P[]) => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length })
+export const centreDe = (p: P[]) => ({ x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length })
 /** Une figure vue dans un miroir, une fois sur deux */
-const miroir = (oui: boolean) => (q: P): P => ({ x: oui ? -q.x : q.x, y: q.y })
+export const miroir = (oui: boolean) => (q: P): P => ({ x: oui ? -q.x : q.x, y: q.y })
 
 // ---------- Les triangles ----------
 /** Un triangle rectangle dont les trois côtés sont cotés ; a et b sont les
@@ -120,16 +121,16 @@ export function cylindreCote(rayon: number, h: number, textes: { base: string; h
 }
 
 // ---------- Les parallélogrammes ----------
-const COULEUR = 'fill="#d9e3f2"'
+export const COULEUR = 'fill="#d9e3f2"'
 /** Les noms des sommets, à l'extérieur, et la place qu'ils prennent ;
  *  `aplomb` : juste au-dessus ou au-dessous de chaque sommet */
-function nommer(p: P[], noms: string, aplomb = false): Morceau {
+export function nommer(p: P[], noms: string, aplomb = false): Morceau {
   const g = centreDe(p)
   if (aplomb) { const q = p.map(s => ({ x: s.x, y: s.y + (s.y < g.y ? -17 : 18) })); return { r: q.map((s, i) => nom(s, noms[i], 22)).join(''), pts: q.flatMap(s => [{ x: s.x, y: s.y - 11 }, { x: s.x, y: s.y + 11 }]) } }
   return { r: p.map((q, i) => nomDehors(q, g, noms[i], 22)).join(''), pts: p.map(q => { const l = Math.hypot(q.x - g.x, q.y - g.y) || 1; return { x: q.x + (q.x - g.x) / l * 26, y: q.y + (q.y - g.y) / l * 26 } }) }
 }
 /** Un point du segment [ab], à la proportion t */
-const entre = (a: P, b: P, t: number): P => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) })
+export const entre = (a: P, b: P, t: number): P => ({ x: a.x + t * (b.x - a.x), y: a.y + t * (b.y - a.y) })
 /** Un parallélogramme de base `base` et de hauteur `h`, décalé de `penche` :
  *  la base et l'autre côté sont cotés, et la hauteur est tracée dedans ou, en
  *  pointillés, dehors ; la figure peut tourner et se voir dans un miroir */

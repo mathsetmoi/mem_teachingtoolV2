@@ -10,6 +10,7 @@ import { CALCUL_LITTERAL_5E } from './calcul-litteral-cinquieme'
 import { CALCULS_DE_BASE_5E } from './calculs-de-base'
 import { rangerLesCours } from './cinquieme-cours'
 import { RELATIFS_ET_FRACTIONS_5E } from './relatifs-et-fractions-cinquieme'
+import { TRIANGLES_5E } from './triangles-cinquieme'
 import { QUADRILATERES_5E } from './quadrilateres-cinquieme'
 import { GRANDEURS_5E } from './grandeurs-cinquieme'
 import { EXPRESSIONS_5E } from './expressions-cinquieme'
@@ -1838,5 +1839,7 @@ AUTOMATISMES_5E.push(...RELATIFS_ET_FRACTIONS_5E)
 AUTOMATISMES_5E.push(...GRANDEURS_5E)
 // Nature par le codage, aires de parallélogrammes et de figures complexes, longueurs
 AUTOMATISMES_5E.push(...QUADRILATERES_5E)
+// Angles, droites particulières et aires des triangles, division euclidienne
+AUTOMATISMES_5E.push(...TRIANGLES_5E)
 // « Quel type de symétrie ? » avec une symétrie centrale : application directe de « Définir le demi-tour »
 rangerSousObjectif('5e', 'symetrie-type-centrale', 'Transformations', 0)
